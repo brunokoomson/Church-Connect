@@ -20,7 +20,7 @@ function clearAccess(message){
 function go(key,choice='All'){
   $('#notice').textContent='';
   current=key;
-  const choices=key==='Members'?['pending','approved','suspended','admin']:key==='News'?['draft','scheduled','published','archived']:types.includes(key)?['draft','published','archived']:[];
+  const choices=key==='Members'?['pending','approved','suspended','admin']:['News','Devotions'].includes(key)?['draft','scheduled','published','archived']:types.includes(key)?['draft','published','archived']:[];
   filter.replaceChildren(...['All',...choices].map(value=>new Option(value,value)));
   filter.value=choice;filter.hidden=!choices.length;
   search.value='';search.hidden=['Settings','Overview'].includes(key);
@@ -35,7 +35,8 @@ async function load(message=''){
   try{
     const result=await client.rpc('mcci_overview');
     if(!result.error){
-      const [news,events]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
+      const [news,events,feed]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events'),client.rpc('mcci_feed')]);
+      devotionDay=feed.data?.devotionDay;
       newsReady=!news.error;eventsReady=!events.error;
     }
     if(ticket!==version)return;
@@ -87,15 +88,17 @@ function person(m){
 function write(item,stage){
   return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));
 }
-let newsReady=false,eventsReady=false;
-const stageOf=c=>c.kind==='News'&&c.stage==='published'&&c.details.publishAt>MSCI.localTime(new Date())?'scheduled':c.stage;
+let newsReady=false,eventsReady=false,devotionDay;
+const stageOf=c=>['News','Devotions'].includes(c.kind)&&c.stage==='published'&&c.details.publishAt>MSCI.localTime(new Date())?'scheduled':c.stage;
 function contentRow(c){
   const next=c.stage==='archived'?'draft':'archived';
   const label=next==='draft'?'Restore draft':'Archive';
   const sub=c.kind==='News'?[MSCI.newsLabel(c),c.details.audience==='public'?'Public':'Members only',c.details.publishAt?c.details.publishAt.slice(11)+' London':'',MSCI.summary(c)].filter(Boolean).join(' · '):MSCI.summary(c);
   const extra=c.kind==='Activities'?' · '+(c.details.audience==='public'?'Public':'Members only')+(+c.details.weeks>1?' · Weekly × '+c.details.weeks:''):'';
-  row(c.details.title,sub+extra,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
-    if(confirm(label+' “'+c.details.title+'”?')) write(c,next);
+  const release=c.kind==='Devotions'&&c.details.publishAt?' · '+c.details.publishAt.slice(11)+' London':'';
+  row(c.details.title,sub+extra+release,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
+    const warning=c.kind==='Devotions'&&next==='archived'?' This hides the reading from members. Leave past readings published to keep them in the devotional archive.':'';
+    if(confirm(label+' “'+c.details.title+'”?'+warning)) write(c,next);
   })]);
 }
 function draw(){
@@ -117,6 +120,7 @@ function draw(){
       ['Pending',members.filter(m=>m.status==='pending').length,'Members','pending'],
       ['Announcements',published.filter(c=>c.kind==='News').length,'News','published'],
       ['Sermons',published.filter(c=>c.kind==='Sermons').length,'Sermons','published'],
+      ['Devotions',published.filter(c=>c.kind==='Devotions').length,'Devotions','published'],
       ['Upcoming events',MSCI.upcoming(published).length,'Activities','published']
     ]){
       const card=action(name,()=>go(key,choice));card.prepend(node('b',count));stats.append(card);
@@ -139,7 +143,7 @@ function draw(){
 const schemas={
  News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['eventType','date','end','weeks','venue','address','body','image','audience'],
  Sermons:['speaker','date','series','video','image','reference','body','notes'],
- Devotions:['date','reference','verse','body','prayer'],Settings:['image','contact','body']
+ Devotions:['date','releaseTime','reference','verse','body','prayer'],Settings:['image','contact','body']
 };
 const captions={title:'Title',body:'Description',speaker:'Speaker',venue:'Venue',date:'Date',reference:'Bible reference',series:'Series (optional)',video:'YouTube link (optional)',image:'Thumbnail URL (optional)',verse:'Bible verse',prayer:'Prayer',contact:'Contact information'};
 const newsOptions={
@@ -155,6 +159,7 @@ function compose(kind,item){
   for(const key of ['title',...schemas[kind]]){
     if(key==='weeks' && !(+item?.details.weeks>1))continue;
     const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{body:'Brief event description',eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    if(kind==='Devotions')label.textContent=({date:'Devotional date',releaseTime:'Release time · London',verse:'Scripture text',reference:'Bible reference and translation',body:'Reflection',prayer:'Closing prayer'})[key]||captions[key];
     if(kind==='Sermons')label.textContent=({speaker:'Preacher',date:'Sermon date',reference:'Bible references · separate passages with a semicolon',body:'Short description',notes:'Sermon notes (optional)'})[key]||captions[key];
     if(newsOptions[key]){
       const select=node('select');select.name=key;
@@ -169,6 +174,11 @@ function compose(kind,item){
     if(['image','video'].includes(key))input.type='url';
     if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
+    if(kind==='Devotions'){
+      if(key==='date'&&!value)value=MSCI.localTime(new Date()).slice(0,10);
+      if(key==='releaseTime'){input.type='time';value=item?.details.publishAt?.slice(11)||'00:00'}
+      if(key==='reference')input.placeholder='Psalm 23:1 · KJV';
+    }
     if(key==='address')input.required=false;
     if(key==='weeks'){input.type='number';input.min=1;input.max=52;value=value||1}
     if(key==='date'||key==='end'){
@@ -182,14 +192,25 @@ function compose(kind,item){
   if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
   if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
   if(kind==='Activities'&&!eventsReady)$('#error').textContent='Member events are ready. Run MSCI-events.sql in Supabase to enable public events.';
+  if(kind==='Devotions'){
+    $('#inputs').append(node('p','One reading per London day. Past dates go straight into the member archive. Leave older readings published to keep them available.'));
+    if(!devotionDay)$('#error').textContent='Save drafts now. Run MSCI-devotions.sql in Supabase and refresh before publishing.';
+    updateRelease();
+  }
   editor.showModal();editor.scrollTop=0;
 }
 function collect(stage){
   const d=Object.fromEntries([...new FormData($('#post'))].map(([k,v])=>[k,v.trim()]));
   if(!d.title)throw Error('Enter a title.');
+  if(editing.kind==='Devotions'){
+    if(stage==='published'&&!devotionDay)throw Error('Run MSCI-devotions.sql and refresh before publishing daily readings.');
+    d.publishAt=d.date+'T'+d.releaseTime;
+    if(stage==='published')MSCI.londonISO(d.publishAt);
+  }
   if(stage==='published'&&editing.kind==='News'&&!newsReady&&(d.audience==='public'||d.publishAt))
     throw Error('Apply MSCI-news.sql in Supabase, then refresh the dashboard to enable public or scheduled posts.');
   if(stage==='published'&&[...$('#inputs').querySelectorAll('[required]')].some(el=>!d[el.name]))throw Error('Complete all required fields.');
+  delete d.releaseTime;
   if(editing.kind==='Activities'){
     if(!d.venue||!d.date||!d.end)throw Error('Enter the venue, start and end.');
     d.weeks=d.weeks||'1';
@@ -210,11 +231,16 @@ $('#review').onclick=()=>{
     $('#preview').hidden=false;$('#preview').scrollIntoView({block:'nearest'});
   }catch(e){$('#error').textContent=e.message}
 };
+function updateRelease(){
+  const inputs=$('#post').elements;
+  const release=editing.kind==='Devotions'?inputs.date.value+'T'+inputs.releaseTime.value:inputs.publishAt.value;
+  $('#publish').textContent=release>MSCI.localTime(new Date())?'Schedule':'Publish';
+}
 editor.addEventListener('close',()=>$('#preview').replaceChildren());
 $('#post').oninput=()=>{
   $('#preview').replaceChildren();
   $('#preview').hidden=true;
-  if(editing.kind==='News')$('#publish').textContent=$('#post').elements.publishAt.value>MSCI.localTime(new Date())?'Schedule':'Publish';
+  if(['News','Devotions'].includes(editing.kind))updateRelease();
 };
 $('#draft').formNoValidate=true;
 $('#post').onsubmit=event=>{

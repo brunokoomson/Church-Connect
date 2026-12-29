@@ -12,6 +12,7 @@ const MSCI = (() => {
     catch { return ''; }
   }
   function summary({kind,details:d}) {
+    if(kind==='Devotions')return [sermonDate(d.date),d.reference].filter(Boolean).join(' · ');
     if(kind==='Sermons')return [d.speaker,sermonDate(d.date),d.series].filter(Boolean).join(' · ');
     if(kind==='News')return String(d.body||'').length>125?d.body.slice(0,122)+'…':d.body||'';
     let date=d.date;
@@ -85,6 +86,14 @@ const MSCI = (() => {
     const d=item.details;
     container.replaceChildren(node('small',item.kind==='News'?newsLabel(item):item.kind==='Activities'?(d.eventType||'Event'):item.kind),node('h3',d.title));
     if(item.kind==='Sermons')return sermon(container,d);
+    if(item.kind==='Devotions'){
+      container.querySelector('small').textContent=['Daily devotion',sermonDate(d.date)].filter(Boolean).join(' · ');
+      const scripture=node('blockquote',d.verse,'devotionVerse postText');
+      if(d.reference)scripture.append(node('cite',d.reference));
+      container.append(scripture,node('h4','Reflection'),node('p',d.body,'postText'),
+        node('h4','Prayer'),node('p',d.prayer,'postText'));
+      return;
+    }
     if (link(d.image)) container.append(image(d.image,d.title));
     const intro=summary(item);
     if (item.kind!=='News' && intro && intro!==String(d.body||'').slice(0,110)) container.append(node('strong',intro));

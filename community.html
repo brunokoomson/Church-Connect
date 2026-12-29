@@ -21,7 +21,12 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <div class="membership" hidden><span id="approval"></span><a hidden href="admin.html" id="administration">Administration →</a></div>
 <nav aria-label="Church community"></nav>
 <main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
+<section hidden id="daily"></section>
 <h2 id="heading"></h2>
+<div id="archiveTools" hidden>
+<input id="readingSearch" type="search" aria-label="Search past devotions" placeholder="Search past devotions or Scripture">
+<input id="readingDate" type="date" aria-label="Devotional date">
+<button id="clearReadings">Clear filters</button></div>
 <div id="newsTools" hidden>
 <input type="search" id="newsFind" placeholder="Search announcements" aria-label="Search announcements">
 <select id="newsCategory" aria-label="News category"><option value="">All categories</option></select>
@@ -90,6 +95,16 @@ h1{overflow-wrap:anywhere}
 .membership{width:min(94%,980px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#695021}
 .membership a{font-weight:600;color:#152b46}
 #reader{max-height:85dvh;overflow-wrap:anywhere}
+#daily{margin:22px 0;padding:clamp(18px,4vw,32px);border-radius:18px;background:#f1e9d5;border-left:5px solid #a57c34;overflow-wrap:anywhere}
+#daily p,#reading .postText{line-height:1.75}
+#daily button{margin:8px 12px 0 0}
+#archiveTools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#archiveTools input{margin:0;flex:1 1 160px;min-width:0}
+#archiveTools input[type=search]{flex-grow:3}
+.devotionVerse{border-left:4px solid #b48a41;margin:18px 0;padding:14px 20px;font:clamp(19px,3vw,24px)/1.5 Georgia;background:#faf8f2}
+.devotionVerse cite{display:block;margin-top:12px;font:600 15px "Segoe UI",sans-serif;color:#795623}
+#reader:has(.devotionVerse){width:min(94%,680px)}
+#verse{white-space:pre-wrap;overflow-wrap:anywhere}
 .postImage{max-width:100%;max-height:220px;border-radius:12px;object-fit:contain}
 .postText,footer{white-space:pre-wrap}
 #newsTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
@@ -142,18 +157,65 @@ const verses=[
 ['What time I am afraid, I will trust in thee.','Psalm 56:3'],
 ['Rejoice evermore.','1 Thessalonians 5:16'],
 ['Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8']];
-const [verse,ref]=verses[new Date().getDay()];
-$('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
-const samples=[
-['Devotions','A quiet moment','Psalm 23:1 · Reflection','Take a minute to sit in silence. Name one need you have carried this week. Bring it to God in prayer, then give thanks for one way you have been cared for.'],
-];
+const samples=[];
 let entries=samples,state={name:'',saved:[]},tab='Home';
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
-for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>{tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}));
+function openSection(label){tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}
+for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>openSection(label)));
 $('nav').lastChild.hidden=true;
 const requested=location.hash.slice(1);
-if(['News','Activities','Sermons'].includes(requested)||samples.some(row=>row[0]===requested)) tab=requested;
-let sermonAccess=false;
+if(['News','Activities','Sermons','Devotions'].includes(requested))tab=requested;
+let memberAccess=false,readingDay='';
+const readingSearch=$('#readingSearch'),readingDate=$('#readingDate');
+readingSearch.oninput=readingDate.oninput=render;
+$('#clearReadings').onclick=()=>{readingSearch.value=readingDate.value='';render()};
+function renderDevotions(){
+ const day=readingDay||MSCI.localTime(new Date()).slice(0,10);
+ const readings=memberAccess?entries.filter(r=>r[0]==='Devotions').map(r=>r[4])
+   .sort((a,b)=>b.details.date.localeCompare(a.details.date)||b.changed.localeCompare(a.changed)):[];
+ const today=readings.find(c=>c.details.date===day);
+ const fallback=verses[new Date(day+'T12:00Z').getUTCDay()];
+ $('#verse').textContent=today?.details.verse||fallback[0];
+ $('#reference').textContent=today?.details.reference||fallback[1]+' · KJV';
+ const daily=$('#daily'),archive=tab==='Devotions';
+ daily.replaceChildren();
+ daily.hidden=!memberAccess||(!archive&&!(today&&tab==='Home'));
+ $('#archiveTools').hidden=!archive||!memberAccess;
+ if(!daily.hidden){
+   daily.append(MSCI.node('small','Today’s devotion'));
+   if(today){
+     daily.append(MSCI.node('h2',today.details.title),MSCI.node('p',MSCI.summary(today)),
+       button('Read today’s devotion →',()=>openReading(today)));
+   }else daily.append(MSCI.node('p','No reading has been published for today yet.'));
+   if(!archive)daily.append(button('Past devotions',()=>openSection('Devotions')));
+ }
+ if(!archive)return;
+ $('#heading').textContent=memberAccess?'Devotional archive':'Daily devotions';
+ const grid=$('.grid');
+ if(!memberAccess){
+   grid.textContent='Daily readings are available to approved MSCI members.';
+   if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
+   return;
+ }
+ const past=readings.filter(c=>c.details.date<day);
+ const term=readingSearch.value.trim().toLowerCase();
+ for(const item of past){
+   const d=item.details;
+   if(readingDate.value&&readingDate.value!==d.date)continue;
+   if(![d.title,d.reference,d.verse,d.body,d.prayer].join(' ').toLowerCase().includes(term))continue;
+   const card=MSCI.node('article');
+   card.append(MSCI.node('small',MSCI.summary(item)),MSCI.node('h3',d.title),
+     MSCI.node('p',d.body.length>130?d.body.slice(0,127)+'…':d.body),
+     button('Read devotion →',()=>openReading(item)));
+   grid.append(card);
+ }
+ if(!grid.children.length)grid.textContent=past.length?'No matching readings. Try clearing the filters.':'Past readings will appear here automatically.';
+}
+function openReading(item){
+ MSCI.show($('#reading'),item);
+ $('#reader').showModal();
+ $('#reader').scrollTop=0;
+}
 const sermonFilters=$('#sermonFilters');
 sermonFilters.onsubmit=e=>e.preventDefault();
 sermonFilters.oninput=render;
@@ -190,13 +252,15 @@ $('#profile').textContent=state.name?'Log out':'Join MSCI';
 $('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab==='News'?'News & announcements':tab;
 $('#newsTools').hidden=tab!=='News';
 $('#eventTools').hidden=tab!=='Activities';
-$('#sermonTools').hidden=tab!=='Sermons'||!sermonAccess;
+$('#sermonTools').hidden=tab!=='Sermons'||!memberAccess;
 if(tab==='Sermons')$('#heading').textContent='Sermon library';
 if(tab==='Activities')$('#heading').textContent='Services & events';
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
-let rows=entries.filter(row=>row[0]!=='Activities');
-if(tab==='Sermons'&&!sermonAccess){
+renderDevotions();
+if(tab==='Devotions')return;
+let rows=entries.filter(row=>row[0]!=='Activities'&&row[0]!=='Devotions');
+if(tab==='Sermons'&&!memberAccess){
  grid.textContent='Sermons are available to approved MSCI members.';
  if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
  return;

@@ -27,6 +27,14 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Daily devotions
+
+Run MSCI-devotions.sql as a new query after MSCI-news.sql. It updates the member feed while preserving scheduled news. If reinstalling the earlier news script, run the devotions script last. Refresh Administration after installation.
+
+In Administration → Devotionals → Create, enter a title, London date and time, Bible reference with translation, Scripture text, reflection and prayer. Preview and save a draft, publish now or schedule a future reading. Midnight is the default. Choose a different time if the clocks change during that minute. Only one published or scheduled reading per day is allowed. Edit an existing reading to correct it.
+
+Supabase checks the release time when approved members request the feed. Open pages refresh within a minute or when returning to the tab. Today’s Scripture replaces the rotating dashboard verse when the reading becomes available. The public welcome page keeps its own verse. Past published readings appear automatically under Devotions and can be searched by text or date. The admin Archive action withdraws a reading from members.
+
 ## Sermon library
 
 Choose Administration → Sermons → Create. Add a title, preacher, sermon date, short description and Bible references. Separate passages with semicolons. Optional fields include series, thumbnail URL, YouTube video and multiline notes. Preview the recording and notes before publishing. A valid URL does not guarantee the video is playable. The YouTube player loads on request, and the external link remains available alongside the notes. Scripture links open Bible Gateway in the KJV.

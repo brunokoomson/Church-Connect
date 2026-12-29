@@ -11,12 +11,12 @@
     entries=posts.length?posts.sort(MSCI.sortPosts).map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]):samples;
   }
   function reset(){
-    sermonAccess=false;
+    memberAccess=false;readingDay='';
     cache='';badge.hidden=admin.hidden=alerts.hidden=true;
     if(tab==='Notifications')tab='Home';
     $('#reader').close();$('#reading').replaceChildren();
     entries=samples;brand.textContent=original;
-    $('footer').textContent='MSCI · Sample programme';
+    $('footer').textContent='MSCI';
     render();
   }
   async function refresh(){
@@ -39,7 +39,7 @@
     if(error||!data){$('#approval').textContent='Member updates unavailable. Please retry later.';return}
     $('#approval').textContent={approved:'Approved member',pending:'Membership pending approval',suspended:'Membership suspended. Contact the church office.'}[data.status];
     if(data.status!=='approved')return;
-    sermonAccess=true;
+    memberAccess=true;readingDay=data.devotionDay||'';
     admin.hidden=data.role!=='admin';alerts.hidden=false;
     if(!admin.hidden)$('#approval').textContent='Administrator';
     const posts=data.items.filter(c=>c.kind!=='Settings');
@@ -50,7 +50,7 @@
       $('#approval').textContent+=' · '+settings.body;
     }
     setPosts(posts);
-    $('footer').textContent=[settings?.title||'MSCI',settings?.contact,posts.length?'':'Sample programme'].filter(Boolean).join(' · ');
+    $('footer').textContent=[settings?.title||'MSCI',settings?.contact].filter(Boolean).join(' · ');
     if(location.hash==='#Notifications')tab='Notifications';
     render();
   }
@@ -58,6 +58,7 @@
     const next=session?.user.id;
     if(next===account)return;
     sequence++;account=next;newsFind.value='';sermonFilters.reset();
+    readingSearch.value=readingDate.value='';
     $('#preacher').replaceChildren();$('#sermonSeries').replaceChildren();$('#sermonCount').textContent='';
     setPosts([]);reset();
     setTimeout(refresh,0);
