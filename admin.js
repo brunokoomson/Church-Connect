@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const {node,types}=MCCI;
+const {node,types}=MSCI;
 const sections=['Overview','Members',...types,'Settings','Audit log'];
 const labels={Activities:'Events',Devotions:'Devotionals',News:'Announcements'};
 const titleOf=key=>labels[key]||key;
@@ -86,7 +86,7 @@ function write(item,stage){
 function contentRow(c){
   const next=c.stage==='archived'?'draft':'archived';
   const label=next==='draft'?'Restore draft':'Archive';
-  row(c.details.title,MCCI.summary(c),c.stage,[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
+  row(c.details.title,MSCI.summary(c),c.stage,[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
     if(confirm(label+' “'+c.details.title+'”?')) write(c,next);
   })]);
 }
@@ -124,7 +124,7 @@ function draw(){
     }
   }else if(current==='Settings'){
     const item=items.find(c=>c.kind==='Settings');
-    row(item?.details.title||'MCCI',item?.details.contact||'Set the church logo, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
+    row(item?.details.title||'MSCI',item?.details.contact||'Set the church logo, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
   }else items.filter(c=>c.kind===current&&(filter.value==='All'||c.stage===filter.value)&&matches(Object.values(c.details).join(' '))).forEach(contentRow);
   if(!list.children.length)row(overview?'No pending applications':'No entries found',overview?'New registrations will appear here.':'');
 }
@@ -161,13 +161,13 @@ function collect(stage){
     if(!d.venue||!d.date)throw Error('Enter a date, time and venue.');
     d.date=new Date(d.date).toISOString();
   }
-  if(d.image&&!MCCI.link(d.image))throw Error('Use an HTTPS image URL.');
-  if(d.video&&(!MCCI.link(d.video)||!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(new URL(d.video).hostname)))throw Error('Use an HTTPS YouTube link.');
+  if(d.image&&!MSCI.link(d.image))throw Error('Use an HTTPS image URL.');
+  if(d.video&&(!MSCI.link(d.video)||!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(new URL(d.video).hostname)))throw Error('Use an HTTPS YouTube link.');
   return {...editing,details:d};
 }
 $('#review').onclick=()=>{
   try{
-    MCCI.show($('#preview'),collect('draft'));$('#error').textContent='';
+    MSCI.show($('#preview'),collect('draft'));$('#error').textContent='';
     $('#preview').hidden=false;$('#preview').scrollIntoView({block:'nearest'});
   }catch(e){$('#error').textContent=e.message}
 };

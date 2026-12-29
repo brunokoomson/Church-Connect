@@ -6,7 +6,7 @@ try {
   $server.Start()
 } catch {
   if (!$OpenApp) { throw }
-  # Only reuse a listener serving this copy of the MCCI welcome page.
+  # Only reuse a listener serving this copy of the MSCI welcome page.
   try {
     $page = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 8 -MaximumRedirection 0
     $expected = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'index.html'))
@@ -14,7 +14,7 @@ try {
     Start-Process -FilePath $url
   } catch {
     Add-Type -AssemblyName System.Windows.Forms
-    [void][Windows.Forms.MessageBox]::Show('MCCI could not open on port 8000. Close any other server on that port and try again.', 'MCCI')
+    [void][Windows.Forms.MessageBox]::Show('MSCI could not open on port 8000. Close any other server on that port and try again.', 'MSCI')
   }
   return
 }

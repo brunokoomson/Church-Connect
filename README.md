@@ -1,6 +1,6 @@
-﻿# MSCI App development handoff
+# MSCI App development handoff
 
-The church name displayed in the app is MCCI. MSCI App is the Codex project folder. Use this folder for ongoing church app work. The personal blog in Project 1 is separate.
+MSCI stands for Mustard Seed Chapel International. MSCI App is the Codex project folder. Use this folder for ongoing church app work. The personal blog in Project 1 is separate.
 
 Open index.html for the public welcome page. welcome.css and sunrise.svg provide the responsive navy, gold and cream design. community.html contains the dashboard, daily verse rotation, news, activities, sermon notes and devotions. Conversation.md preserves the original planning chat.
 
@@ -20,9 +20,9 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 
 ## Administration
 
-1. In the MCCI project SQL Editor, run administration.sql once after member-profiles.sql. It creates a private schema, membership decisions, content, audit records and four authenticated RPCs. Existing accounts initially have pending member status. No Auth account or profile is replaced.
+1. In the MSCI project SQL Editor, run administration.sql once after member-profiles.sql. It creates a private schema, membership decisions, content, audit records and four authenticated RPCs. Existing accounts initially have pending member status. No Auth account or profile is replaced.
 2. In Authentication → Users verify the intended owner's confirmed email and copy the User UID. In a new SQL Editor query paste first-admin.sql, replacing PASTE-YOUR-USER-UID-HERE with that UUID inside the quotes. Run once. Never use an unverified name to choose the owner.
-3. Refresh community.html while signed in as that user and open Administration. If an older preview server is still running, restart the preview to load the expanded file list. The MCCI desktop shortcut launches preview.ps1.
+3. Refresh community.html while signed in as that user and open Administration. If an older preview server is still running, restart the preview to load the expanded file list. The MSCI desktop shortcut launches preview.ps1.
 4. In Members, approve confirmed accounts and promote trusted approved members as needed. Administrators can manage each other but cannot demote themselves. Demote before suspending another administrator. Suspension removes private feed access, while sign-in, personal profile and public samples stay available. The directory exposes names, emails, signup dates and account status to administrators, not private photos, dates of birth or phone numbers.
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Scheduled event times use the editor's local timezone. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Approved members see samples until the first live post. Public welcome cards remain samples. Archive removes an item from the private feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.

@@ -1,6 +1,6 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MCCI · Church family</title>
+<title>MSCI · Church family</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#152b46;font:16px/1.55 "Segoe UI",sans-serif}
 header,main,nav,footer{width:min(94%,980px);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -17,7 +17,7 @@ article{display:flex;flex-direction:column;align-items:start}article button{marg
 footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}dialog::backdrop{background:#0d233d99}input{width:100%;padding:10px;border:1px solid #888;border-radius:8px;margin:6px 0 16px}
 @media(max-width:520px){nav button{font-size:14px;padding:9px 8px}.hero:after{right:5%}header button{font-size:14px}}
 @media(max-width:700px){nav{position:fixed;bottom:0;left:0;width:100%;background:white;z-index:4;justify-content:space-evenly;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 20px #172b4912}nav button{padding:10px 4px;font-size:clamp(12px,3.6vw,16px)}footer{padding-bottom:100px}}</style></head>
-<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MCCI</strong> ↗</a><div class="row"><button hidden id="myProfile">My Profile</button><button id="profile">Join MCCI</button></div></header>
+<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MSCI</strong> ↗</a><div class="row"><button hidden id="myProfile">My Profile</button><button id="profile">Join MSCI</button></div></header>
 <div class="membership" hidden><span id="approval"></span><a hidden href="admin.html" id="administration">Administration →</a></div>
 <nav aria-label="Church community"></nav>
 <main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
@@ -66,7 +66,7 @@ h1{overflow-wrap:anywhere}
 </form>
 </dialog>
 <p id="status" role="status"></p>
-<footer>MCCI · Sample programme</footer>
+<footer>MSCI · Sample programme</footer>
 <style>
 .membership{width:min(94%,980px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#695021}
 .membership a{font-weight:600;color:#152b46}
@@ -95,7 +95,7 @@ const verses=[
 const [verse,ref]=verses[new Date().getDay()];
 $('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
 const samples=[
-['News','Welcome to MCCI','A note for anyone joining us for the first time.','Start with Activities to find a gathering. Save an event to revisit it later, or open Sermons to read a short reflection.'],
+['News','Welcome to MSCI','A note for anyone joining us for the first time.','Start with Activities to find a gathering. Save an event to revisit it later, or open Sermons to read a short reflection.'],
 ['Activities','Sunday worship','Sundays · 9:00 am · Main hall'],
 ['Sermons','Walking by faith','2 Corinthians 5:7 · Sermon notes','Faith can begin with a small step. Think of someone you have been meaning to encourage. Before the day ends, reach out and ask how you can help.'],
 ['Devotions','A quiet moment','Psalm 23:1 · Reflection','Take a minute to sit in silence. Name one need you have carried this week. Bring it to God in prayer, then give thanks for one way you have been cared for.'],
@@ -110,19 +110,19 @@ const requested=location.hash.slice(1);
 if(samples.some(row=>row[0]===requested)) tab=requested;
 function render(){
 $('h1').textContent='Welcome, '+(state.name||'church family');
-$('#profile').textContent=state.name?'Log out':'Join MCCI';
-$('#heading').textContent=tab==='Home'?(entries===samples?'This week at MCCI':'Latest at MCCI'):tab;
+$('#profile').textContent=state.name?'Log out':'Join MSCI';
+$('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab;
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
 entries.forEach(([type,title,summary,body,item],i)=>{
 if(tab==='Home'?i>=(entries===samples?4:8):type!==tab)return;
 const card=document.createElement('article');
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
-if(item && MCCI.link(item.details.image))card.prepend(MCCI.image(item.details.image,title));
+if(item && MSCI.link(item.details.image))card.prepend(MSCI.image(item.details.image,title));
 if(body||item)card.append(button('Read more →',()=>{
  const reader=$('#reader');
- if(item)MCCI.show($('#reading'),item);
- else $('#reading').replaceChildren(MCCI.node('h3',title),MCCI.node('p',body));
+ if(item)MSCI.show($('#reading'),item);
+ else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
  reader.showModal()
 }));
 if(type==='Activities'){

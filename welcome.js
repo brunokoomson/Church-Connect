@@ -4,7 +4,7 @@ const submit = $('#submitAccount');
 const password = $('#password');
 const email = $('#email');
 const notice = $('#notice');
-const labels = {join:'Join MCCI',login:'Log in',forgot:'Send reset link',reset:'Update password'};
+const labels = {join:'Join MSCI',login:'Log in',forgot:'Send reset link',reset:'Update password'};
 let mode, member, busy = false;
 
 function show(next, message = '') {
@@ -29,7 +29,7 @@ function show(next, message = '') {
 function updateHeader(session) {
   member = session?.user;
   $('#login').textContent = member ? 'Log out' : 'Log in';
-  $('#join').textContent = member ? 'My dashboard' : 'Join MCCI';
+  $('#join').textContent = member ? 'My dashboard' : 'Join MSCI';
 }
 function dashboard() { location.assign('community.html'); }
 $('#join').onclick = () => member ? dashboard() : show('join');
@@ -47,7 +47,7 @@ form.onsubmit = async event => {
   event.preventDefault();
   if (busy) return;
   if (location.protocol === 'file:') {
-    notice.textContent = 'Open MCCI through a web server to use member accounts.';
+    notice.textContent = 'Open MSCI through a web server to use member accounts.';
     return;
   }
   busy = submit.disabled = true;

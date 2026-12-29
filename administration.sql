@@ -1,4 +1,4 @@
--- Run once in the MCCI Supabase SQL Editor after member-profiles.sql.
+-- Run once in the MSCI Supabase SQL Editor after member-profiles.sql.
 begin;
 create schema mcci_private;
 revoke all on schema mcci_private from public, anon, authenticated;

@@ -7,7 +7,7 @@
     if(tab==='Notifications')tab='Home';
     $('#reader').close();$('#reading').replaceChildren();
     entries=samples;brand.textContent=original;
-    $('footer').textContent='MCCI · Sample programme';
+    $('footer').textContent='MSCI · Sample programme';
     render();
   }
   async function refresh(){
@@ -34,11 +34,11 @@
     const settings=data.items.find(c=>c.kind==='Settings')?.details;
     if(settings){
       brand.textContent=settings.title;
-      if(MCCI.link(settings.image))brand.prepend(MCCI.image(settings.image,'Church logo'));
+      if(MSCI.link(settings.image))brand.prepend(MSCI.image(settings.image,'Church logo'));
       $('#approval').textContent+=' · '+settings.body;
     }
-    if(posts.length)entries=posts.map(c=>[c.kind,c.details.title,MCCI.summary(c),c.details.body,c]);
-    $('footer').textContent=[settings?.title||'MCCI',settings?.contact,posts.length?'':'Sample programme'].filter(Boolean).join(' · ');
+    if(posts.length)entries=posts.map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]);
+    $('footer').textContent=[settings?.title||'MSCI',settings?.contact,posts.length?'':'Sample programme'].filter(Boolean).join(' · ');
     if(location.hash==='#Notifications')tab='Notifications';
     render();
   }

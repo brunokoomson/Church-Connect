@@ -1,4 +1,4 @@
-﻿# MCCI App — Greeting and reply
+# MSCI App — Greeting and reply
 
 Source: https://chatgpt.com/c/6b296435-95f4-83ed-87fb-69a1fed2b127
 
@@ -173,23 +173,23 @@ Once we decide, we can work together on the design, database structure and the e
 
 ## Bruno
 
-Perfect! Thank you , yes let’s go with a mobile friendly web app then. The name of the church is MCCI so would use that for the name of the app. Please would you give me a step by step guide to build this
+Perfect! Thank you , yes let’s go with a mobile friendly web app then. The name of the church is MSCI so would use that for the name of the app. Please would you give me a step by step guide to build this
 
 ## Assistant
 
-Absolutely\! 😊 Let's bring **MCCI** to life. I'll guide you through the process as a beginner, including the exact prompts you can copy and paste into Lovable, so you don't need to know how to code.
+Absolutely\! 😊 Let's bring **MSCI** to life. I'll guide you through the process as a beginner, including the exact prompts you can copy and paste into Lovable, so you don't need to know how to code.
 
 We'll build a working mobile-friendly web application that church members can access on their phones, tablets and computers.
 
-# MCCI – Church Community App
+# MSCI – Church Community App
 
 *Stay connected. Grow in faith. Worship together.*
 
 ## 1\. Our vision for the app
 
-**MCCI**
+**MSCI**
 
-WELCOME TO MCCI
+WELCOME TO MSCI
 
 ## Welcome, Church Family
 
@@ -211,7 +211,7 @@ Walking by Faith
 
 Member home screen
 
-**MCCI**
+**MSCI**
 
 ## Church Events
 
@@ -223,7 +223,7 @@ Come and fellowship with us
 
 Church activities screen
 
-Illustrative design concept with sample content and a proposed navy, gold and cream colour scheme. We can replace these with MCCI's official branding and service times.
+Illustrative design concept with sample content and a proposed navy, gold and cream colour scheme. We can replace these with MSCI's official branding and service times.
 
 ## 2\. What we are going to build
 
@@ -265,7 +265,7 @@ I recommend using a laptop or desktop computer for building the application, eve
 
 Lovable has a built-in backend that supports databases, user authentication and file storage. This means we can simplify our initial setup without needing a separate Supabase account. citeturn975383search1turn975383search3
 
-## Step 2: Create the foundation of MCCI
+## Step 2: Create the foundation of MSCI
 
 This is your first master prompt. Copy everything inside the box below and paste it into Lovable.
 
@@ -275,7 +275,7 @@ This is your first master prompt. Copy everything inside the box below and paste
 
 ---
 
-Build a modern, mobile-first, responsive church community web application called MCCI.
+Build a modern, mobile-first, responsive church community web application called MSCI.
 
 The purpose of the application is to help church members stay connected, receive daily church news, watch sermons, read devotionals and discover upcoming church activities.
 
@@ -291,7 +291,7 @@ The purpose of the application is to help church members stay connected, receive
 
 **Create the following pages\:**
 
-1. Welcome page with MCCI branding, login and registration buttons.
+1. Welcome page with MSCI branding, login and registration buttons.
 2. Member registration page.
 3. Login and forgot password pages.
 4. Member home dashboard with welcome message, verse of the day, latest announcements, featured sermon and upcoming events.
@@ -308,7 +308,7 @@ Once Lovable finishes building, explore the preview and click through the differ
 
 Don't worry if everything isn't perfect yet. We will improve it gradually.
 
-## Step 3: Add MCCI branding
+## Step 3: Add MSCI branding
 
 Here is our proposed colour palette until we have the official church branding.
 
@@ -346,7 +346,7 @@ We need the following database tables\:
 Paste this next prompt into your existing Lovable project.
 
 :::writing{variant="standard" id="72102"}
-Enable Lovable's built-in backend for the MCCI application.
+Enable Lovable's built-in backend for the MSCI application.
 
 Create a persistent relational database with the following tables:
 
@@ -378,7 +378,7 @@ Lovable may ask you to approve enabling its backend or making database changes. 
 
 We now need church members to be able to create real accounts.
 
-# MCCI
+# MSCI
 
 ## Join our church family
 
@@ -393,7 +393,7 @@ Already a member? **Sign in**
 Registration screen mockup
 
 :::writing{variant="standard" id="72103"}
-Implement real and secure user authentication for MCCI using the connected backend.
+Implement real and secure user authentication for MSCI using the connected backend.
 
 Allow members to register using their full name, email address and password.
 
@@ -418,7 +418,7 @@ Add helpful validation, loading states, success messages and error messages.
 
 Include privacy notice and terms of use links on the registration page. Do not collect unnecessary personal information.
 
-Keep the existing MCCI design consistent.
+Keep the existing MSCI design consistent.
 :::
 
 Test the registration process using a test email account before inviting actual church members.
@@ -427,9 +427,9 @@ Test the registration process using a test email account before inviting actual 
 
 This is one of the most important parts of the application. We don't want the pastor or church secretary to have to open Lovable every time they want to publish an announcement.
 
-They should be able to manage everything directly inside MCCI.
+They should be able to manage everything directly inside MSCI.
 
-**MCCI &#124; Administration**
+**MSCI &#124; Administration**
 
 ---
 
@@ -440,7 +440,7 @@ They should be able to manage everything directly inside MCCI.
 Illustrative admin dashboard with fictional statistics.
 
 :::writing{variant="standard" id="72104"}
-Build a fully functional administration dashboard for MCCI.
+Build a fully functional administration dashboard for MSCI.
 
 Only authorised administrators should have access.
 
@@ -470,7 +470,7 @@ Make the dashboard responsive and easy to use for non-technical church staff.
 Rather than uploading large video files directly into the app, I recommend using the church's YouTube videos. This will simplify video hosting and reduce storage requirements.
 
 :::writing{variant="standard" id="72105"}
-Enhance the MCCI sermons section.
+Enhance the MSCI sermons section.
 
 Allow administrators to add sermons using valid YouTube video URLs.
 
@@ -494,7 +494,7 @@ The church leadership should be able to prepare devotionals and announcements in
 For example, the pastor could prepare seven daily devotionals on Sunday and schedule one to appear every morning.
 
 :::writing{variant="standard" id="72106"}
-Enhance the daily devotionals, news and events features of MCCI.
+Enhance the daily devotionals, news and events features of MSCI.
 
 Daily devotionals should include:
 
@@ -524,7 +524,7 @@ Keep all content manageable from the admin dashboard.
 We will start with in-app notifications and optional email notifications. Phone push notifications can be introduced later.
 
 :::writing{variant="standard" id="72107"}
-Implement a notification centre for MCCI.
+Implement a notification centre for MSCI.
 
 Add a notification bell with an unread count to the member dashboard.
 
@@ -545,14 +545,14 @@ Do not claim email delivery is working until the email service has been configur
 
 # Phase 4 – Preparing for launch
 
-## Step 10: Make MCCI feel like a real phone app
+## Step 10: Make MSCI feel like a real phone app
 
-We can turn MCCI into a Progressive Web App (PWA). This will allow members to add it to their phone's home screen on supported browsers without downloading it from an app store.
+We can turn MSCI into a Progressive Web App (PWA). This will allow members to add it to their phone's home screen on supported browsers without downloading it from an app store.
 
 :::writing{variant="standard" id="72108"}
-Make MCCI an installable Progressive Web App where supported.
+Make MSCI an installable Progressive Web App where supported.
 
-Add a valid web app manifest, MCCI app icons, theme colours, standalone display mode and appropriate service worker functionality.
+Add a valid web app manifest, MSCI app icons, theme colours, standalone display mode and appropriate service worker functionality.
 
 Provide an offline fallback screen and avoid caching private member information or authenticated responses.
 
@@ -569,13 +569,13 @@ Preserve all existing authentication, security and database functionality.
 
 **iPhone**
 
-Open MCCI in Safari, tap Share and select Add to Home Screen.
+Open MSCI in Safari, tap Share and select Add to Home Screen.
 
 image_group{"query":["Android Chrome browser add to home screen install web app menu screenshot"],"aspect_ratio":"3:4","layout":"carousel","num_per_query":1}
 
 **Android**
 
-Open MCCI in Chrome, tap the menu and select Install app or Add to Home screen.
+Open MSCI in Chrome, tap the menu and select Install app or Add to Home screen.
 
 ## Step 11: Security and privacy
 
@@ -586,7 +586,7 @@ Before collecting real member information, the church should establish an approp
 Use this prompt to begin the technical security review.
 
 :::writing{variant="standard" id="72109"}
-Perform a comprehensive security and functionality review of the MCCI application.
+Perform a comprehensive security and functionality review of the MSCI application.
 
 Check authentication, email verification, password reset, session management, administrator authorisation, database row-level security, file storage permissions and protection against privilege escalation.
 
@@ -611,7 +611,7 @@ Lovable also provides security checks under its Security section. These are usef
 
 I've created an interactive checklist for you to use as we progress.
 
-## MCCI launch checklist
+## MSCI launch checklist
 
 ## %
 
@@ -619,7 +619,7 @@ of  checks completed
 
 [Copy checklist progress]
 
-## Step 13: Publish MCCI
+## Step 13: Publish MSCI
 
 Once everything has been tested and approved\:
 
@@ -661,7 +661,7 @@ You can review urlLovable's pricinghttps://lovable.dev/pricing befor
 
 This is a suggested four-week timeline, not a fixed deadline. We may get the initial prototype working much sooner.
 
-# 7\. Future expansion of MCCI
+# 7\. Future expansion of MSCI
 
 Once version one is successfully running, we could introduce more advanced features.
 
@@ -690,6 +690,6 @@ For today, I only want you to focus on three things\:
 
 If you encounter any errors, simply send me the error message or a screenshot, and I can guide you on what to do next.
 
-I'm looking forward to working on this project with you. By the end, not only will you have built MCCI, but you'll also have learned the fundamentals of building real applications using AI.
+I'm looking forward to working on this project with you. By the end, not only will you have built MSCI, but you'll also have learned the fundamentals of building real applications using AI.
 
-**Welcome to your first app development project — MCCI\!** 🚀
+**Welcome to your first app development project — MSCI\!** 🚀

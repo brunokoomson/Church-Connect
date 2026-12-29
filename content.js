@@ -1,5 +1,5 @@
 // Shared rendering for the editor preview and community reader.
-const MCCI = (() => {
+const MSCI = (() => {
   const types = ['News','Activities','Sermons','Devotions','Notifications'];
   function node(tag,text,css) {
     const el=document.createElement(tag);
