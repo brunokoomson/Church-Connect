@@ -12,6 +12,7 @@ const MSCI = (() => {
     catch { return ''; }
   }
   function summary({kind,details:d}) {
+    if(kind==='Sermons')return [d.speaker,sermonDate(d.date),d.series].filter(Boolean).join(' · ');
     if(kind==='News')return String(d.body||'').length>125?d.body.slice(0,122)+'…':d.body||'';
     let date=d.date;
     if (kind==='Activities' && date) return eventSummary(d);
@@ -22,9 +23,68 @@ const MSCI = (() => {
     img.alt=alt;img.referrerPolicy='no-referrer';img.src=link(url);
     return img;
   }
+  function videoId(value){
+    try{
+      const url=new URL(value);
+      if(url.protocol!=='https:'||url.username||url.password||url.port)return '';
+      const host=url.hostname;
+      let id='';
+      if(host==='youtu.be')id=url.pathname.slice(1);
+      else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com'].includes(host)){
+        id=url.pathname==='/watch'?url.searchParams.get('v'):url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]+)\/?$/)?.[1];
+      }
+      return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?id:'';
+    }catch{return ''}
+  }
+  function sermonDate(value){
+    const day=new Date(value+'T12:00Z');
+    return Number.isFinite(+day)?dayFormat.format(day):'';
+  }
+  function external(text,url){
+    const a=node('a',text);
+    a.target='_blank';a.rel='noopener noreferrer';a.href=url;
+    return a;
+  }
+  function sermon(container,d){
+    const id=videoId(d.video);
+    container.append(node('p',summary({kind:'Sermons',details:d}),'sermonByline'));
+    const media=node('div',null,'sermonMedia');
+    if(link(d.image)){
+      const img=image(d.image,d.title);
+      img.onerror=()=>img.remove();
+      media.append(img);
+    }
+    if(id){
+      const play=node('button','▶ Watch sermon');
+      play.type='button';
+      play.onclick=()=>{
+        const frame=node('iframe');
+        frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
+        frame.title=d.title+' — YouTube video';
+        frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen=true;
+        frame.referrerPolicy='strict-origin-when-cross-origin';
+        media.replaceChildren(frame);
+      };
+      media.append(play);
+    }
+    container.append(media);
+    if(id)container.append(external('Open on YouTube ↗','https://www.youtube.com/watch?v='+id));
+    else if(d.video)container.append(node('p','Video unavailable. You can still read the sermon below.'));
+    if(d.body)container.append(node('p',d.body,'postText'));
+    const refs=(d.reference||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean);
+    if(refs.length){
+      const box=node('div',null,'scriptureLinks');
+      box.append(node('h4','Bible references · KJV'));
+      for(const ref of refs)box.append(external(ref+' ↗','https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=KJV'));
+      container.append(box);
+    }
+    if(d.notes)container.append(node('h4','Sermon notes'),node('p',d.notes,'postText'));
+  }
   function show(container,item) {
     const d=item.details;
     container.replaceChildren(node('small',item.kind==='News'?newsLabel(item):item.kind==='Activities'?(d.eventType||'Event'):item.kind),node('h3',d.title));
+    if(item.kind==='Sermons')return sermon(container,d);
     if (link(d.image)) container.append(image(d.image,d.title));
     const intro=summary(item);
     if (item.kind!=='News' && intro && intro!==String(d.body||'').slice(0,110)) container.append(node('strong',intro));
@@ -87,5 +147,5 @@ const MSCI = (() => {
     map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
     container.append(actions);
   }
-  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming};
+  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId};
 })();

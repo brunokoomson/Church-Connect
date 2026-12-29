@@ -27,6 +27,12 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Sermon library
+
+Choose Administration → Sermons → Create. Add a title, preacher, sermon date, short description and Bible references. Separate passages with semicolons. Optional fields include series, thumbnail URL, YouTube video and multiline notes. Preview the recording and notes before publishing. A valid URL does not guarantee the video is playable. The YouTube player loads on request, and the external link remains available alongside the notes. Scripture links open Bible Gateway in the KJV.
+
+The existing approved-member feed delivers published sermons. No additional SQL is required. The newest sermon by sermon date appears on the community home page. The Sermons tab supports search by text, notes and references plus preacher, series and date filters. The member restriction applies to the app. External videos and images have their own sharing settings. Run node test-sermons.mjs to check link validation and community script syntax.
+
 ## Services and events
 
 Administration → Events → Create publishes one date at a time. Enter a brief description for visitors and members. Start and end use London time, including British Summer Time. Avoid ambiguous or skipped minutes on clock-change days. Preview before publishing. Editing or archiving a series affects every date. Add an optional HTTPS image URL and a street address for Google Maps directions.

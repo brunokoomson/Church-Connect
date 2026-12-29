@@ -30,6 +30,16 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <select id="eventChoice" aria-label="Filter activities"><option>All upcoming</option><option>Services</option><option>Saved</option></select>
 <span>All times are shown in London time.</span>
 </div>
+<section hidden id="sermonTools" aria-label="Sermon library">
+<form id="sermonFilters">
+<label>Search sermons<input type="search" id="sermonFind" placeholder="Title, passage or notes"></label>
+<label>Preacher<select id="preacher"></select></label>
+<label>Series<select id="sermonSeries"></select></label>
+<label>Sermon date<input type="date" id="sermonDay"></label>
+<button type="button" id="clearSermons">Clear filters</button>
+</form>
+<p id="sermonCount" role="status"></p>
+</section>
 <div class="grid"></div></main>
 <style>
 [hidden]{display:none!important}
@@ -92,6 +102,24 @@ h1{overflow-wrap:anywhere}
 .eventActions a{color:inherit;font-weight:600}
 .eventCard{border-top:4px solid #b48a41}
 .eventCard button+button{background:#eee6d8;color:#152b46;margin-top:10px}
+#sermonFilters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#sermonFilters label{font-weight:600;font-size:14px;flex:1 1 140px;min-width:0}
+#sermonFilters label:first-child{flex-basis:225px}
+#sermonFilters select,#sermonFilters input{display:block;margin:5px 0 0;width:100%;min-width:0;height:46px;background:white;padding:8px;border:1px solid #cac5ba;border-radius:10px;color:inherit;font:400 16px "Segoe UI",sans-serif}
+#sermonCount{color:#516478}
+.sermonCard{border-top:4px solid #ae8848}
+.latestSermon{grid-column:1/-1;background:#142d49;color:white}
+.latestSermon small{color:#ffdf98}
+.latestSermon button{background:#ffdf98;color:#142d49}
+.sermonCard .passages{font-weight:600}
+#reader:has(.sermonMedia){width:min(94%,780px)}
+.sermonMedia iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#10253e}
+.sermonMedia{display:grid;justify-items:start;gap:12px;margin-bottom:12px}
+.scriptureLinks{padding:16px;background:#f7f3e9;border-radius:12px}
+.scriptureLinks h4{margin:0 0 6px}
+.scriptureLinks a{display:block;width:fit-content;padding:4px 0}
+#reading a{color:#154875}
+#reading h4{font-size:18px;margin-bottom:8px}
 #reading strong{font:600 16px/1.5 "Segoe UI",sans-serif;letter-spacing:0}
 .featuredNews{border-top:4px solid #b48a41}
 .grid article img{width:100%;margin-bottom:14px}
@@ -117,15 +145,40 @@ const verses=[
 const [verse,ref]=verses[new Date().getDay()];
 $('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
 const samples=[
-['Sermons','Walking by faith','2 Corinthians 5:7 · Sermon notes','Faith can begin with a small step. Think of someone you have been meaning to encourage. Before the day ends, reach out and ask how you can help.'],
 ['Devotions','A quiet moment','Psalm 23:1 · Reflection','Take a minute to sit in silence. Name one need you have carried this week. Bring it to God in prayer, then give thanks for one way you have been cared for.'],
-['Sermons','Love in action','1 Corinthians 16:14 · Sermon notes','Consider an ordinary task you do every day. How could you do it with more patience or generosity? Choose one practical act of kindness this week.']];
+];
 let entries=samples,state={name:'',saved:[]},tab='Home';
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
 for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>{tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}));
 $('nav').lastChild.hidden=true;
 const requested=location.hash.slice(1);
-if(['News','Activities'].includes(requested)||samples.some(row=>row[0]===requested)) tab=requested;
+if(['News','Activities','Sermons'].includes(requested)||samples.some(row=>row[0]===requested)) tab=requested;
+let sermonAccess=false;
+const sermonFilters=$('#sermonFilters');
+sermonFilters.onsubmit=e=>e.preventDefault();
+sermonFilters.oninput=render;
+$('#clearSermons').onclick=()=>{sermonFilters.reset();render()};
+$('#reader').addEventListener('close',()=>$('#reading').replaceChildren());
+function sermonRows(rows){
+ const sermons=rows.filter(r=>r[0]==='Sermons').sort((a,b)=>String(b[4].details.date).localeCompare(String(a[4].details.date)));
+ if(tab==='Home')return [...sermons.slice(0,1),...rows.filter(r=>r[0]!=='Sermons')];
+ for(const [id,key,label] of [['preacher','speaker','All preachers'],['sermonSeries','series','All series']]){
+   const select=$('#'+id),choice=select.value;
+   const values=[...new Set(sermons.map(r=>r[4].details[key]).filter(Boolean))].sort();
+   select.replaceChildren(new Option(label,''),...values.map(v=>new Option(v,v)));
+   if(values.includes(choice))select.value=choice;
+ }
+ const query=$('#sermonFind').value.trim().toLowerCase();
+ const results=sermons.filter(row=>{
+   const d=row[4].details;
+   return (!$('#preacher').value||d.speaker===$('#preacher').value)
+    &&(!$('#sermonSeries').value||d.series===$('#sermonSeries').value)
+    &&(!$('#sermonDay').value||d.date===$('#sermonDay').value)
+    &&[d.title,d.reference,d.body,d.notes,d.speaker,d.series].join(' ').toLowerCase().includes(query);
+ });
+ $('#sermonCount').textContent=results.length+' of '+sermons.length+' sermons';
+ return results;
+}
 const eventChoice=$('#eventChoice');
 eventChoice.onchange=render;
 function savedKey(item){return item.index?item.id+':'+item.index:item.id}
@@ -137,10 +190,18 @@ $('#profile').textContent=state.name?'Log out':'Join MSCI';
 $('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab==='News'?'News & announcements':tab;
 $('#newsTools').hidden=tab!=='News';
 $('#eventTools').hidden=tab!=='Activities';
+$('#sermonTools').hidden=tab!=='Sermons'||!sermonAccess;
+if(tab==='Sermons')$('#heading').textContent='Sermon library';
 if(tab==='Activities')$('#heading').textContent='Services & events';
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
 let rows=entries.filter(row=>row[0]!=='Activities');
+if(tab==='Sermons'&&!sermonAccess){
+ grid.textContent='Sermons are available to approved MSCI members.';
+ if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
+ return;
+}
+if(tab==='Sermons'||tab==='Home')rows=sermonRows(rows);
 if(tab==='Home'||tab==='Activities'){
  const dates=MSCI.upcoming(entries.filter(row=>row[0]==='Activities').map(row=>row[4]))
  .filter(c=>tab==='Home'||eventChoice.value==='All upcoming'||(eventChoice.value==='Services'?c.details.eventType==='Service':state.saved.includes(savedKey(c))))
@@ -157,13 +218,23 @@ if(type==='News'){
  if(MSCI.featured(item))card.className='featuredNews';
 }
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
-if(item && MSCI.link(item.details.image))card.prepend(MSCI.image(item.details.image,title));
+if(item && MSCI.link(item.details.image)){
+ const cover=MSCI.image(item.details.image,title);
+ cover.onerror=()=>cover.remove();card.prepend(cover);
+}
+if(type==='Sermons'){
+ const d=item.details;
+ card.className=tab==='Home'?'sermonCard latestSermon':'sermonCard';
+ card.querySelector('small').textContent=tab==='Home'?'Latest sermon':MSCI.videoId(d.video)?'Video sermon':'Sermon';
+ if(d.reference)card.append(MSCI.node('p',d.reference,'passages'));
+ if(d.body)card.append(MSCI.node('p',d.body.length>150?d.body.slice(0,147)+'…':d.body));
+}
 if(type==='News')card.querySelector('small').textContent=MSCI.newsLabel(item);
 if(type==='Activities'){
  card.className='eventCard';
  card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
 }
-if(body||item)card.append(button(type==='Activities'?'View details →':'Read more →',()=>{
+if(body||item)card.append(button(type==='Activities'?'View details →':type==='Sermons'?'Open sermon →':'Read more →',()=>{
  const reader=$('#reader');
  if(item)MSCI.show($('#reading'),item);
  else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
@@ -175,6 +246,10 @@ if(type==='Activities'){
 }
 grid.append(card);
 });
+if(tab==='Sermons'&&!grid.children.length){
+ grid.textContent=entries.some(r=>r[0]==='Sermons')?'No matching sermons. Try clearing the filters.':'No sermons have been published yet.';
+ return;
+}
 if(!grid.children.length)grid.textContent=tab==='Activities'?(eventChoice.value==='Saved'?'No saved upcoming events.':'No upcoming dates to show.'):tab==='News'?(newsFind.value||newsCategory.value?'No matching announcements.':'No announcements available yet.'):'Nothing published here yet.';
 }
 </script>

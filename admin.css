@@ -59,3 +59,7 @@ nav{margin-top:14px;display:flex;overflow:auto}nav button{white-space:nowrap}
 }
 label select{display:block;width:100%;font-weight:400;margin-top:5px}
 .scheduled{background:#e3edf8;color:#214d78}
+.sermonMedia iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.sermonMedia{display:grid;justify-items:start;gap:12px;margin:12px 0;grid-template-columns:minmax(0,1fr)}
+.scriptureLinks a{display:block;padding:4px 0}
+#preview{overflow-wrap:anywhere}

@@ -11,6 +11,7 @@
     entries=posts.length?posts.sort(MSCI.sortPosts).map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]):samples;
   }
   function reset(){
+    sermonAccess=false;
     cache='';badge.hidden=admin.hidden=alerts.hidden=true;
     if(tab==='Notifications')tab='Home';
     $('#reader').close();$('#reading').replaceChildren();
@@ -38,6 +39,7 @@
     if(error||!data){$('#approval').textContent='Member updates unavailable. Please retry later.';return}
     $('#approval').textContent={approved:'Approved member',pending:'Membership pending approval',suspended:'Membership suspended. Contact the church office.'}[data.status];
     if(data.status!=='approved')return;
+    sermonAccess=true;
     admin.hidden=data.role!=='admin';alerts.hidden=false;
     if(!admin.hidden)$('#approval').textContent='Administrator';
     const posts=data.items.filter(c=>c.kind!=='Settings');
@@ -55,7 +57,9 @@
   auth.onAuthStateChange((event,session)=>{
     const next=session?.user.id;
     if(next===account)return;
-    sequence++;account=next;newsFind.value='';setPosts([]);reset();
+    sequence++;account=next;newsFind.value='';sermonFilters.reset();
+    $('#preacher').replaceChildren();$('#sermonSeries').replaceChildren();$('#sermonCount').textContent='';
+    setPosts([]);reset();
     setTimeout(refresh,0);
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

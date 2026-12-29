@@ -138,7 +138,7 @@ function draw(){
 }
 const schemas={
  News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['eventType','date','end','weeks','venue','address','body','image','audience'],
- Sermons:['speaker','date','reference','series','video','image','body'],
+ Sermons:['speaker','date','series','video','image','reference','body','notes'],
  Devotions:['date','reference','verse','body','prayer'],Settings:['image','contact','body']
 };
 const captions={title:'Title',body:'Description',speaker:'Speaker',venue:'Venue',date:'Date',reference:'Bible reference',series:'Series (optional)',video:'YouTube link (optional)',image:'Thumbnail URL (optional)',verse:'Bible verse',prayer:'Prayer',contact:'Contact information'};
@@ -155,6 +155,7 @@ function compose(kind,item){
   for(const key of ['title',...schemas[kind]]){
     if(key==='weeks' && !(+item?.details.weeks>1))continue;
     const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{body:'Brief event description',eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    if(kind==='Sermons')label.textContent=({speaker:'Preacher',date:'Sermon date',reference:'Bible references · separate passages with a semicolon',body:'Short description',notes:'Sermon notes (optional)'})[key]||captions[key];
     if(newsOptions[key]){
       const select=node('select');select.name=key;
       for(const value of newsOptions[key])select.add(new Option(({members:'Approved members only',public:'Public · visible to everyone',yes:'Yes',no:'No'})[value]||value,value));
@@ -162,8 +163,9 @@ function compose(kind,item){
       label.append(select);$('#inputs').append(label);
       continue;
     }
-    const input=node(['body','prayer','verse'].includes(key)?'textarea':'input');
-    input.name=key;input.required=!['image','video','series'].includes(key);
+    const input=node(['body','prayer','verse','notes'].includes(key)?'textarea':'input');
+    input.name=key;input.required=!['image','video','series','notes'].includes(key);
+    if(kind==='Sermons')input.placeholder=({reference:'John 3:16–17; Romans 5:8',notes:'Key points, application and questions for reflection',video:'https://www.youtube.com/watch?v=…'})[key]||'';
     if(['image','video'].includes(key))input.type='url';
     if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
@@ -173,8 +175,9 @@ function compose(kind,item){
       input.type=kind==='Activities'?'datetime-local':'date';
       if(kind==='Activities'&&value)value=MSCI.localTime(new Date(value));
     }
-    input.maxLength=key==='title'?150:key==='body'?16000:2000;
+    input.maxLength=key==='title'?150:key==='body'?16000:key==='notes'?22000:2000;
     input.value=value;label.append(input);$('#inputs').append(label);
+    if(key==='video')$('#inputs').append(node('p','Use a public or unlisted recording with embedding enabled. Test it in Preview before publishing. Anyone with an unlisted link can share it.'));
   }
   if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
   if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
@@ -197,7 +200,8 @@ function collect(stage){
     if(stage==='published'&&d.audience==='public'&&!eventsReady)throw Error('Run MSCI-events.sql in Supabase and refresh before publishing publicly.');
   }
   if(d.image&&!MSCI.link(d.image))throw Error('Use an HTTPS image URL.');
-  if(d.video&&(!MSCI.link(d.video)||!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(new URL(d.video).hostname)))throw Error('Use an HTTPS YouTube link.');
+  if(d.video&&!MSCI.videoId(d.video))throw Error('Paste an HTTPS YouTube video or live recording link, rather than a channel or playlist.');
+  if(editing.kind==='Sermons'&&JSON.stringify(d).length>48000)throw Error('Shorten the sermon notes or description before saving.');
   return {...editing,details:d};
 }
 $('#review').onclick=()=>{
@@ -206,7 +210,9 @@ $('#review').onclick=()=>{
     $('#preview').hidden=false;$('#preview').scrollIntoView({block:'nearest'});
   }catch(e){$('#error').textContent=e.message}
 };
+editor.addEventListener('close',()=>$('#preview').replaceChildren());
 $('#post').oninput=()=>{
+  $('#preview').replaceChildren();
   $('#preview').hidden=true;
   if(editing.kind==='News')$('#publish').textContent=$('#post').elements.publishAt.value>MSCI.localTime(new Date())?'Schedule':'Publish';
 };
