@@ -16,4 +16,15 @@ In Supabase Authentication → URL Configuration, allow http://127.0.0.1:8000/in
 
 Test with an inbox you control. Register, confirm the email, save an activity, log out, log in on another device and verify the saved activity. Request a password reset and follow the email link to set a new password. Local links must open on the computer running the preview.
 
-The browser uses supabase-js 2.99.2 and a publishable key. Never put private keys here. Full name and saved activity titles are user-editable Auth metadata. They do not establish verified church membership or permissions. Keep titles unique and stable until events have database IDs. The old demo profiles are ignored. Content is still sample data.
+The browser uses supabase-js 2.99.2 and a publishable key. Never put private keys here. Profiles use member-profiles.sql. Saved sample activities use their titles and published events use their IDs. Profile fields and Auth metadata never grant permissions.
+
+## Administration
+
+1. In the MCCI project SQL Editor, run administration.sql once after member-profiles.sql. It creates a private schema, membership decisions, content, audit records and four authenticated RPCs. Existing accounts initially have pending member status. No Auth account or profile is replaced.
+2. In Authentication → Users verify the intended owner's confirmed email and copy the User UID. In a new SQL Editor query paste first-admin.sql, replacing PASTE-YOUR-USER-UID-HERE with that UUID inside the quotes. Run once. Never use an unverified name to choose the owner.
+3. Refresh community.html while signed in as that user and open Administration. If an older preview server is still running, restart the preview to load the expanded file list. The MCCI desktop shortcut launches preview.ps1.
+4. In Members, approve confirmed accounts and promote trusted approved members as needed. Administrators can manage each other but cannot demote themselves. Demote before suspending another administrator. Suspension removes private feed access, while sign-in, personal profile and public samples stay available. The directory exposes names, emails, signup dates and account status to administrators, not private photos, dates of birth or phone numbers.
+5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Scheduled event times use the editor's local timezone. Dates describe content and do not delay publication.
+6. The community feed refreshes on page load, return to the tab and once per minute while visible. Approved members see samples until the first live post. Public welcome cards remain samples. Archive removes an item from the private feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
+
+For an isolated permissions regression test, install @electric-sql/pglite 0.3.14 as a development dependency and run node test-admin.mjs from this directory. Tests use fictional accounts in memory and never connect to Supabase.
