@@ -39,10 +39,16 @@
 <footer class="wrap">MCCI · Community preview · Sample content</footer>
 <dialog aria-labelledby="title">
 <button class="close" aria-label="Close">×</button>
-<small>Local preview</small>
-<h2 id="title"></h2><p id="notice"></p>
-<form><label>Display name<input maxlength="40" required pattern=".*\S.*" autocomplete="off"></label><button class="pill">Create preview profile →</button></form>
-<button id="resume" class="pill"></button>
+<small>MCCI member account</small>
+<h2 id="title"></h2><p id="notice" role="status"></p>
+<form method="post">
+<label id="nameRow">Full name<input id="fullName" required maxlength="80" pattern=".*\S.*" autocomplete="name"></label>
+<label id="emailRow">Email address<input type="email" id="email" required autocomplete="email"></label>
+<label id="passwordRow">Password<input type="password" id="password" required autocomplete="current-password"></label>
+<button class="pill" id="submitAccount" disabled>Continue</button>
+</form>
+<button id="forgot">Forgot password?</button>
+<button id="switchMode"></button>
 </dialog>
 <script>
 const $=s=>document.querySelector(s);
@@ -57,27 +63,9 @@ const verses=[
 const [verse,ref]=verses[new Date().getDay()];
 $('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
 
-const modal=$('dialog');
-let saved;
-try{saved=JSON.parse(localStorage.getItem('mcci-demo'))}catch{}
-function show(login){
-  const known=login && saved?.name;
-  $('#title').textContent=login?'Welcome back':'Join MCCI';
-  $('#notice').textContent=known?'Continue with the profile saved in this browser. This is a preview, without secure sign-in.':(login?'No profile found in this browser. ':'')+'Try the community with a display name. This profile stays on this device and does not register you with the church.';
-  $('form').hidden=!!known;
-  $('#resume').hidden=!known;
-  $('#resume').textContent=known?'Continue as '+saved.name:'';
-  modal.showModal();
-}
-$('#join').onclick=()=>show(false);
-$('#login').onclick=()=>show(true);
-$('.close').onclick=()=>modal.close();
-$('#resume').onclick=()=>location.href='community.html';
-$('form').onsubmit=e=>{
-  e.preventDefault();
-  try{localStorage.setItem('mcci-demo',JSON.stringify({name:$('input').value.trim(),saved:saved?.saved||[]}))}
-  catch{$('#notice').textContent='Browser storage is unavailable. Close this window and choose Explore MCCI to continue as a guest.';return}
-  location.href='community.html';
-};
 </script>
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="accounts.js"></script>
+<script src="welcome.js"></script>
 </body></html>

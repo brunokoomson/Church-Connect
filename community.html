@@ -21,12 +21,12 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <nav aria-label="Church community"></nav>
 <main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
 <h2 id="heading"></h2><div class="grid"></div></main>
-<footer>MCCI · Local preview with sample content. Profiles and saved activities stay in this browser.</footer>
-<dialog id="join"><form id="signup"><div class="row"><h3>Member profile</h3><button type="button" id="close">Close</button></div>
-<p>Try joining with a display name. This preview saves only on this device and does not create a church account.</p>
-<label>Display name<input name="display" required maxlength="40" pattern=".*\S.*" autocomplete="off"></label>
-<div class="row"><button>Save profile</button><button type="button" id="remove">Clear profile</button></div></form></dialog>
+<p id="status" role="status"></p>
+<footer>MCCI · Sample programme</footer>
 <dialog id="reader"><form method="dialog"><button>Close</button></form><h3></h3><p></p></dialog>
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="accounts.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const verses=[
@@ -48,15 +48,13 @@ const entries=[
 ['Activities','Bible study','Wednesdays · 6:30 pm · Chapel'],
 ['Sermons','Love in action','1 Corinthians 16:14 · Sermon notes','Consider an ordinary task you do every day. How could you do it with more patience or generosity? Choose one practical act of kindness this week.']];
 let state={name:'',saved:[]},tab='Home';
-try{state=JSON.parse(localStorage.getItem('mcci-demo'))||state}catch{}
-function save(){try{localStorage.setItem('mcci-demo',JSON.stringify(state))}catch{$('footer').textContent='Storage unavailable. Changes last only while this page is open.'}render()}
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
 for(const label of ['Home','News','Activities','Sermons','Devotions'])$('nav').append(button(label,()=>{tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}));
 const requested=location.hash.slice(1);
 if(entries.some(row=>row[0]===requested)) tab=requested;
 function render(){
 $('h1').textContent='Welcome, '+(state.name||'church family');
-$('#profile').textContent=state.name?'My profile':'Join MCCI';
+$('#profile').textContent=state.name?'Log out':'Join MCCI';
 $('#heading').textContent=tab==='Home'?'This week at MCCI':tab;
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
@@ -65,14 +63,8 @@ if(tab==='Home'?i>=4:type!==tab)return;
 const card=document.createElement('article');
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
 if(body)card.append(button('Read more →',()=>{$('#reader h3').textContent=title;$('#reader p').textContent=body;$('#reader').showModal()}));
-else card.append(button(state.saved.includes(i)?'Saved ✓ · Remove':'Save activity',()=>{state.saved=state.saved.includes(i)?state.saved.filter(n=>n!==i):[...state.saved,i];save()}));
+else card.append(button(state.saved.includes(title)?'Saved ✓ · Remove':'Save activity',()=>toggleActivity(title)));
 grid.append(card);
 })}
-$('#profile').onclick=()=>{$('input').value=state.name;$('#remove').hidden=!state.name;$('#join').showModal()};
-$('#close').onclick=()=>$('#join').close();
-$('#signup').onsubmit=e=>{e.preventDefault();state.name=$('input').value.trim();save();$('#join').close()};
-$('#remove').onclick=()=>{state={name:'',saved:[]};save();$('#join').close()};
-render();
-</script></body></html>
-
-
+</script>
+<script src="members.js"></script></body></html>
