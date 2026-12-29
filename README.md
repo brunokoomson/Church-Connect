@@ -24,8 +24,16 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 2. In Authentication → Users verify the intended owner's confirmed email and copy the User UID. In a new SQL Editor query paste first-admin.sql, replacing PASTE-YOUR-USER-UID-HERE with that UUID inside the quotes. Run once. Never use an unverified name to choose the owner.
 3. Refresh community.html while signed in as that user and open Administration. If an older preview server is still running, restart the preview to load the expanded file list. The MSCI desktop shortcut launches preview.ps1.
 4. In Members, approve confirmed accounts and promote trusted approved members as needed. Administrators can manage each other but cannot demote themselves. Demote before suspending another administrator. Suspension removes private feed access, while sign-in, personal profile and public samples stay available. The directory exposes names, emails, signup dates and account status to administrators, not private photos, dates of birth or phone numbers.
-5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Scheduled event times use the editor's local timezone. Dates describe content and do not delay publication.
+5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
+
+## Services and events
+
+Administration → Events → Create supports one-off events and up to 52 weekly dates. Start and end use London time, including British Summer Time. Avoid ambiguous or skipped minutes on clock-change days. Preview before publishing. Editing or archiving a series affects every date. Add an optional HTTPS image URL and a street address for Google Maps directions.
+
+Events default to approved members. For public events run MSCI-events.sql as a new Supabase query after administration setup and refresh the dashboard. Choosing Public exposes the event description, venue, address, image URL and schedule to anyone. The homepage shows the next three public dates. Activities shows all upcoming dates, including services in progress, and filters for services or saved dates.
+
+Details & calendar downloads one occurrence as an ICS file. Open or import it in your calendar. Later edits and cancellations do not automatically update imported dates. Run node test-events.mjs to check calendar generation and clock changes without network access.
 
 ## News and announcements
 

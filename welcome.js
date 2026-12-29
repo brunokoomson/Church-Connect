@@ -6,22 +6,25 @@ const modal = $('dialog');
   $('#closeStory').onclick=()=>dialog.close();
   async function refresh(){
     const ticket=++request;
-    const {data,error}=await client.rpc('msci_public_news');
+    const [{data,error},events]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
     if(ticket!==request)return;
     const items=(data||[]).sort(MSCI.sortPosts).slice(0,3);
-    const key=JSON.stringify([items,error?.code,error?.message]);
+    const dates=MSCI.upcoming(events.data||[]).slice(0,3);
+    const key=JSON.stringify([items,dates,error?.code,error?.message]);
     if(previous===key)return;
     previous=key;
     dialog.close();cards.replaceChildren();
     note.textContent=error&&error.code!=='PGRST202'?'Unable to load church news. Please try again later.':
       items.length?'':'No public announcements yet. Approved members can find church updates in the community.';
-    for(const item of items){
+    $('#eventsWeek').hidden=!dates.length;$('#eventCards').replaceChildren();
+    for(const item of [...items,...dates]){
+      const event=item.kind==='Activities';
       const card=MSCI.node('article'),d=item.details;
       if(MSCI.link(d.image))card.append(MSCI.image(d.image,d.title));
-      const read=MSCI.node('button','Read announcement →','link');
-      read.onclick=()=>{MSCI.show($('#storyBody'),item);dialog.showModal()};
-      card.append(MSCI.node('small',MSCI.newsLabel(item)),MSCI.node('h3',d.title),MSCI.node('p',MSCI.summary(item)),read);
-      cards.append(card);
+      const read=MSCI.node('button',event?'Details & calendar →':'Read announcement →','link');
+      read.onclick=()=>{dialog.setAttribute('aria-label',event?'Event details':'Church announcement');MSCI.show($('#storyBody'),item);dialog.showModal()};
+      card.append(MSCI.node('small',event?d.eventType||'Event':MSCI.newsLabel(item)),MSCI.node('h3',d.title),MSCI.node('p',MSCI.summary(item)),read);
+      (event?$('#eventCards'):cards).append(card);
     }
   }
   refresh();

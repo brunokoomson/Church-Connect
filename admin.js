@@ -34,7 +34,10 @@ async function load(message=''){
   $('#refresh').disabled=true;
   try{
     const result=await client.rpc('mcci_overview');
-    if(!result.error)newsReady=!(await client.rpc('msci_public_news')).error;
+    if(!result.error){
+      const [news,events]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
+      newsReady=!news.error;eventsReady=!events.error;
+    }
     if(ticket!==version)return;
     if(result.error) throw result.error;
     data=result.data;
@@ -84,13 +87,14 @@ function person(m){
 function write(item,stage){
   return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));
 }
-let newsReady=false;
+let newsReady=false,eventsReady=false;
 const stageOf=c=>c.kind==='News'&&c.stage==='published'&&c.details.publishAt>MSCI.localTime(new Date())?'scheduled':c.stage;
 function contentRow(c){
   const next=c.stage==='archived'?'draft':'archived';
   const label=next==='draft'?'Restore draft':'Archive';
   const sub=c.kind==='News'?[MSCI.newsLabel(c),c.details.audience==='public'?'Public':'Members only',c.details.publishAt?c.details.publishAt.slice(11)+' London':'',MSCI.summary(c)].filter(Boolean).join(' · '):MSCI.summary(c);
-  row(c.details.title,sub,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
+  const extra=c.kind==='Activities'?' · '+(c.details.audience==='public'?'Public':'Members only')+(+c.details.weeks>1?' · Weekly × '+c.details.weeks:''):'';
+  row(c.details.title,sub+extra,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
     if(confirm(label+' “'+c.details.title+'”?')) write(c,next);
   })]);
 }
@@ -113,7 +117,7 @@ function draw(){
       ['Pending',members.filter(m=>m.status==='pending').length,'Members','pending'],
       ['Announcements',published.filter(c=>c.kind==='News').length,'News','published'],
       ['Sermons',published.filter(c=>c.kind==='Sermons').length,'Sermons','published'],
-      ['Upcoming events',published.filter(c=>c.kind==='Activities'&&Date.parse(c.details.date)>=Date.now()).length,'Activities','published']
+      ['Upcoming events',MSCI.upcoming(published).length,'Activities','published']
     ]){
       const card=action(name,()=>go(key,choice));card.prepend(node('b',count));stats.append(card);
     }
@@ -133,12 +137,13 @@ function draw(){
   if(!list.children.length)row(overview?'No pending applications':'No entries found',overview?'New registrations will appear here.':'');
 }
 const schemas={
- News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['date','venue','body'],
+ News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['eventType','date','end','weeks','venue','address','body','image','audience'],
  Sermons:['speaker','date','reference','series','video','image','body'],
  Devotions:['date','reference','verse','body','prayer'],Settings:['image','contact','body']
 };
 const captions={title:'Title',body:'Description',speaker:'Speaker',venue:'Venue',date:'Date',reference:'Bible reference',series:'Series (optional)',video:'YouTube link (optional)',image:'Thumbnail URL (optional)',verse:'Bible verse',prayer:'Prayer',contact:'Contact information'};
 const newsOptions={
+  eventType:['Service','Bible study','Prayer meeting','Outreach','Youth','Other event'],
   category:['General','Worship','Outreach','Youth','Prayer','Community'],
   audience:['members','public'],featured:['no','yes']
 };
@@ -148,7 +153,7 @@ function compose(kind,item){
   $('#inputs').replaceChildren();$('#error').textContent='';$('#preview').hidden=true;
   $('#draft').hidden=kind==='Settings';$('#publish').textContent=kind==='Settings'?'Save settings':'Publish';
   for(const key of ['title',...schemas[kind]]){
-    const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{date:'Date and time (your local time)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
     if(newsOptions[key]){
       const select=node('select');select.name=key;
       for(const value of newsOptions[key])select.add(new Option(({members:'Approved members only',public:'Public · visible to everyone',yes:'Yes',no:'No'})[value]||value,value));
@@ -161,15 +166,18 @@ function compose(kind,item){
     if(['image','video'].includes(key))input.type='url';
     if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
-    if(key==='date'){
+    if(key==='address')input.required=false;
+    if(key==='weeks'){input.type='number';input.min=1;input.max=52;value=value||1}
+    if(key==='date'||key==='end'){
       input.type=kind==='Activities'?'datetime-local':'date';
-      if(kind==='Activities'&&value){const d=new Date(value);value=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+      if(kind==='Activities'&&value)value=MSCI.localTime(new Date(value));
     }
     input.maxLength=key==='title'?150:key==='body'?16000:2000;
     input.value=value;label.append(input);$('#inputs').append(label);
   }
   if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
   if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
+  if(kind==='Activities'&&!eventsReady)$('#error').textContent='Member events are ready. Run MSCI-events.sql in Supabase to enable public events.';
   editor.showModal();editor.scrollTop=0;
 }
 function collect(stage){
@@ -179,8 +187,12 @@ function collect(stage){
     throw Error('Apply MSCI-news.sql in Supabase, then refresh the dashboard to enable public or scheduled posts.');
   if(stage==='published'&&[...$('#inputs').querySelectorAll('[required]')].some(el=>!d[el.name]))throw Error('Complete all required fields.');
   if(editing.kind==='Activities'){
-    if(!d.venue||!d.date)throw Error('Enter a date, time and venue.');
-    d.date=new Date(d.date).toISOString();
+    if(!d.venue||!d.date||!d.end)throw Error('Enter the venue, start and end.');
+    if(!Number.isInteger(+d.weeks)||+d.weeks<1||+d.weeks>52)throw Error('Choose 1 to 52 dates.');
+    d.date=MSCI.londonISO(d.date);d.end=MSCI.londonISO(d.end);
+    if(+d.weeks>1&&Date.parse(d.end)-Date.parse(d.date)>=7*86400000)throw Error('Weekly events must end before the next date.');
+    MSCI.occurrences({details:d});
+    if(stage==='published'&&d.audience==='public'&&!eventsReady)throw Error('Run MSCI-events.sql in Supabase and refresh before publishing publicly.');
   }
   if(d.image&&!MSCI.link(d.image))throw Error('Use an HTTPS image URL.');
   if(d.video&&(!MSCI.link(d.video)||!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(new URL(d.video).hostname)))throw Error('Use an HTTPS YouTube link.');

@@ -26,6 +26,10 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <input type="search" id="newsFind" placeholder="Search announcements" aria-label="Search announcements">
 <select id="newsCategory" aria-label="News category"><option value="">All categories</option></select>
 <p id="newsState" role="status"></p></div>
+<div id="eventTools" hidden>
+<select id="eventChoice" aria-label="Filter activities"><option>All upcoming</option><option>Services</option><option>Saved</option></select>
+<span>London time · Select a date to add it to your calendar.</span>
+</div>
 <div class="grid"></div></main>
 <style>
 [hidden]{display:none!important}
@@ -83,6 +87,12 @@ h1{overflow-wrap:anywhere}
 #newsTools input{flex:1;min-width:180px}
 #newsState{margin:0}
 #newsState:empty{display:none}
+#eventTools,.eventActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 22px}
+#eventChoice{font:inherit;padding:10px;color:inherit;background:white;border:1px solid #cac5ba;border-radius:10px}
+.eventActions a{color:inherit;font-weight:600}
+.eventCard{border-top:4px solid #b48a41}
+.eventCard button+button{background:#eee6d8;color:#152b46;margin-top:10px}
+#reading strong{font:600 16px/1.5 "Segoe UI",sans-serif;letter-spacing:0}
 .featuredNews{border-top:4px solid #b48a41}
 .grid article img{width:100%;margin-bottom:14px}
 article,footer{overflow-wrap:anywhere}
@@ -107,17 +117,18 @@ const verses=[
 const [verse,ref]=verses[new Date().getDay()];
 $('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
 const samples=[
-['Activities','Sunday worship','Sundays · 9:00 am · Main hall'],
 ['Sermons','Walking by faith','2 Corinthians 5:7 · Sermon notes','Faith can begin with a small step. Think of someone you have been meaning to encourage. Before the day ends, reach out and ask how you can help.'],
 ['Devotions','A quiet moment','Psalm 23:1 · Reflection','Take a minute to sit in silence. Name one need you have carried this week. Bring it to God in prayer, then give thanks for one way you have been cared for.'],
-['Activities','Bible study','Wednesdays · 6:30 pm · Chapel'],
 ['Sermons','Love in action','1 Corinthians 16:14 · Sermon notes','Consider an ordinary task you do every day. How could you do it with more patience or generosity? Choose one practical act of kindness this week.']];
 let entries=samples,state={name:'',saved:[]},tab='Home';
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
 for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>{tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}));
 $('nav').lastChild.hidden=true;
 const requested=location.hash.slice(1);
-if(requested==='News'||samples.some(row=>row[0]===requested)) tab=requested;
+if(['News','Activities'].includes(requested)||samples.some(row=>row[0]===requested)) tab=requested;
+const eventChoice=$('#eventChoice');
+eventChoice.onchange=render;
+function savedKey(item){return item.index?item.id+':'+item.index:item.id}
 const newsFind=$('#newsFind'),newsCategory=$('#newsCategory');
 newsFind.oninput=newsCategory.onchange=render;
 function render(){
@@ -125,9 +136,19 @@ $('h1').textContent='Welcome, '+(state.name||'church family');
 $('#profile').textContent=state.name?'Log out':'Join MSCI';
 $('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab==='News'?'News & announcements':tab;
 $('#newsTools').hidden=tab!=='News';
+$('#eventTools').hidden=tab!=='Activities';
+if(tab==='Activities')$('#heading').textContent='Services & events';
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
-entries.forEach(([type,title,summary,body,item],i)=>{
+let rows=entries.filter(row=>row[0]!=='Activities');
+if(tab==='Home'||tab==='Activities'){
+ const dates=MSCI.upcoming(entries.filter(row=>row[0]==='Activities').map(row=>row[4]))
+ .filter(c=>tab==='Home'||eventChoice.value==='All upcoming'||(eventChoice.value==='Services'?c.details.eventType==='Service':state.saved.includes(savedKey(c))))
+ .map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]);
+ if(tab==='Activities')rows=dates;
+ else rows.splice(Math.min(1,rows.length),0,...dates.slice(0,2));
+}
+rows.forEach(([type,title,summary,body,item],i)=>{
 if(tab==='Home'?i>=(entries===samples?4:8):type!==tab)return;
 const card=document.createElement('article');
 if(type==='News'){
@@ -138,19 +159,23 @@ if(type==='News'){
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
 if(item && MSCI.link(item.details.image))card.prepend(MSCI.image(item.details.image,title));
 if(type==='News')card.querySelector('small').textContent=MSCI.newsLabel(item);
-if(body||item)card.append(button('Read more →',()=>{
+if(type==='Activities'){
+ card.className='eventCard';
+ card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
+}
+if(body||item)card.append(button(type==='Activities'?'Details & calendar →':'Read more →',()=>{
  const reader=$('#reader');
  if(item)MSCI.show($('#reading'),item);
  else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
  reader.showModal()
 }));
 if(type==='Activities'){
- const key=item?.id||title;
+ const key=savedKey(item);
  card.append(button(state.saved.includes(key)?'Saved ✓ · Remove':'Save activity',()=>toggleActivity(key)));
 }
 grid.append(card);
 });
-if(!grid.children.length)grid.textContent=tab==='News'?(newsFind.value||newsCategory.value?'No matching announcements.':'No announcements available yet.'):'Nothing published here yet.';
+if(!grid.children.length)grid.textContent=tab==='Activities'?(eventChoice.value==='Saved'?'No saved upcoming events.':'No upcoming dates to show.'):tab==='News'?(newsFind.value||newsCategory.value?'No matching announcements.':'No announcements available yet.'):'Nothing published here yet.';
 }
 </script>
 <script src="content.js"></script><script src="members.js"></script><script src="feed.js"></script></body></html>

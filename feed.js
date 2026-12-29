@@ -22,15 +22,15 @@
     const request=++sequence;
     const {data,error}=account?await client.rpc('mcci_feed'):{};
     const approved=data?.status==='approved';
-    const guests=approved?null:await client.rpc('msci_public_news');
+    const [guests,events]=approved?[]:await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
     if(sequence!==request)return;
-    const key=JSON.stringify([data,guests?.data,guests?.error?.code,error?.code]);
-    if(cache===key)return;
+    const key=JSON.stringify([data,guests?.data,guests?.error?.code,events?.data,events?.error?.code,error?.code]);
+    if(cache===key){if(tab==='Activities'||tab==='Home')render();return}
     reset();cache=key;
     $('#newsState').textContent=guests?.error&&guests.error.code!=='PGRST202'?'Public news unavailable. Please retry later.':'';
     if(!approved){
-      setPosts(guests?.data||[]);
-      if(entries!==samples)$('footer').textContent='MSCI · Public announcements';
+      setPosts([...(guests?.data||[]),...(events?.data||[])]);
+      if(entries!==samples)$('footer').textContent='MSCI · Public updates';
       render();
     }
     if(!account)return;
