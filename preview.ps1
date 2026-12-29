@@ -1,7 +1,26 @@
+param([switch]$OpenApp)
+$ErrorActionPreference = 'Stop'
+$url = 'http://127.0.0.1:8000/index.html'
 $server = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,8000)
-$server.Start()
+try {
+  $server.Start()
+} catch {
+  if (!$OpenApp) { throw }
+  # Only reuse a listener serving this copy of the MCCI welcome page.
+  try {
+    $page = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 8 -MaximumRedirection 0
+    $expected = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'index.html'))
+    if ($page.Content -cne $expected) { throw 'Unexpected page' }
+    Start-Process -FilePath $url
+  } catch {
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][Windows.Forms.MessageBox]::Show('MCCI could not open on port 8000. Close any other server on that port and try again.', 'MCCI')
+  }
+  return
+}
 Write-Host 'Open http://127.0.0.1:8000/index.html'
 try {
+ if ($OpenApp) { Start-Process -FilePath $url }
  while ($true) {
   $connection = $server.AcceptTcpClient()
   try {
