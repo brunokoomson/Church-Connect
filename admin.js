@@ -20,7 +20,7 @@ function clearAccess(message){
 function go(key,choice='All'){
   $('#notice').textContent='';
   current=key;
-  const choices=key==='Members'?['pending','approved','suspended','admin']:types.includes(key)?['draft','published','archived']:[];
+  const choices=key==='Members'?['pending','approved','suspended','admin']:key==='News'?['draft','scheduled','published','archived']:types.includes(key)?['draft','published','archived']:[];
   filter.replaceChildren(...['All',...choices].map(value=>new Option(value,value)));
   filter.value=choice;filter.hidden=!choices.length;
   search.value='';search.hidden=['Settings','Overview'].includes(key);
@@ -34,6 +34,7 @@ async function load(message=''){
   $('#refresh').disabled=true;
   try{
     const result=await client.rpc('mcci_overview');
+    if(!result.error)newsReady=!(await client.rpc('msci_public_news')).error;
     if(ticket!==version)return;
     if(result.error) throw result.error;
     data=result.data;
@@ -81,12 +82,15 @@ function person(m){
   row((m.name||'Member')+(m.id===uid?' (you)':''),[m.email,m.role,m.verified?'Joined '+new Date(m.joined).toLocaleDateString():'Awaiting email verification'].join(' · '),m.status,buttons);
 }
 function write(item,stage){
-  return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stage);
+  return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));
 }
+let newsReady=false;
+const stageOf=c=>c.kind==='News'&&c.stage==='published'&&c.details.publishAt>MSCI.localTime(new Date())?'scheduled':c.stage;
 function contentRow(c){
   const next=c.stage==='archived'?'draft':'archived';
   const label=next==='draft'?'Restore draft':'Archive';
-  row(c.details.title,MSCI.summary(c),c.stage,[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
+  const sub=c.kind==='News'?[MSCI.newsLabel(c),c.details.audience==='public'?'Public':'Members only',c.details.publishAt?c.details.publishAt.slice(11)+' London':'',MSCI.summary(c)].filter(Boolean).join(' · '):MSCI.summary(c);
+  row(c.details.title,sub,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
     if(confirm(label+' “'+c.details.title+'”?')) write(c,next);
   })]);
 }
@@ -103,7 +107,7 @@ function draw(){
   const stats=$('#stats');stats.replaceChildren();list.replaceChildren();
   $('#section').textContent=overview?'Awaiting approval':current==='Members'?'Member directory':current==='Settings'?'Community header':current==='Audit log'?'Recent changes':'All entries';
   if(overview){
-    const published=items.filter(c=>c.stage==='published');
+    const published=items.filter(c=>stageOf(c)==='published');
     for(const [name,count,key,choice] of [
       ['Registered',members.length,'Members'],
       ['Pending',members.filter(m=>m.status==='pending').length,'Members','pending'],
@@ -125,24 +129,37 @@ function draw(){
   }else if(current==='Settings'){
     const item=items.find(c=>c.kind==='Settings');
     row(item?.details.title||'MSCI',item?.details.contact||'Set the church logo, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
-  }else items.filter(c=>c.kind===current&&(filter.value==='All'||c.stage===filter.value)&&matches(Object.values(c.details).join(' '))).forEach(contentRow);
+  }else items.filter(c=>c.kind===current&&(filter.value==='All'||stageOf(c)===filter.value)&&matches(Object.values(c.details).join(' '))).forEach(contentRow);
   if(!list.children.length)row(overview?'No pending applications':'No entries found',overview?'New registrations will appear here.':'');
 }
 const schemas={
- News:['body'],Notifications:['body'],Activities:['date','venue','body'],
+ News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['date','venue','body'],
  Sermons:['speaker','date','reference','series','video','image','body'],
  Devotions:['date','reference','verse','body','prayer'],Settings:['image','contact','body']
 };
 const captions={title:'Title',body:'Description',speaker:'Speaker',venue:'Venue',date:'Date',reference:'Bible reference',series:'Series (optional)',video:'YouTube link (optional)',image:'Thumbnail URL (optional)',verse:'Bible verse',prayer:'Prayer',contact:'Contact information'};
+const newsOptions={
+  category:['General','Worship','Outreach','Youth','Prayer','Community'],
+  audience:['members','public'],featured:['no','yes']
+};
+Object.assign(captions,{category:'Category',audience:'Who can read this?',featured:'Feature at the top of News',publishAt:'Publication time in London (leave blank for immediate release)'});
 function compose(kind,item){
   editing=item||{kind};$('#editTitle').textContent=titleOf(kind);
   $('#inputs').replaceChildren();$('#error').textContent='';$('#preview').hidden=true;
   $('#draft').hidden=kind==='Settings';$('#publish').textContent=kind==='Settings'?'Save settings':'Publish';
   for(const key of ['title',...schemas[kind]]){
-    const label=node('label',({Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{date:'Date and time (your local time)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{date:'Date and time (your local time)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    if(newsOptions[key]){
+      const select=node('select');select.name=key;
+      for(const value of newsOptions[key])select.add(new Option(({members:'Approved members only',public:'Public · visible to everyone',yes:'Yes',no:'No'})[value]||value,value));
+      if(newsOptions[key].includes(item?.details[key]))select.value=item.details[key];
+      label.append(select);$('#inputs').append(label);
+      continue;
+    }
     const input=node(['body','prayer','verse'].includes(key)?'textarea':'input');
     input.name=key;input.required=!['image','video','series'].includes(key);
     if(['image','video'].includes(key))input.type='url';
+    if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
     if(key==='date'){
       input.type=kind==='Activities'?'datetime-local':'date';
@@ -151,11 +168,15 @@ function compose(kind,item){
     input.maxLength=key==='title'?150:key==='body'?16000:2000;
     input.value=value;label.append(input);$('#inputs').append(label);
   }
+  if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
+  if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
   editor.showModal();editor.scrollTop=0;
 }
 function collect(stage){
   const d=Object.fromEntries([...new FormData($('#post'))].map(([k,v])=>[k,v.trim()]));
   if(!d.title)throw Error('Enter a title.');
+  if(stage==='published'&&editing.kind==='News'&&!newsReady&&(d.audience==='public'||d.publishAt))
+    throw Error('Apply MSCI-news.sql in Supabase, then refresh the dashboard to enable public or scheduled posts.');
   if(stage==='published'&&[...$('#inputs').querySelectorAll('[required]')].some(el=>!d[el.name]))throw Error('Complete all required fields.');
   if(editing.kind==='Activities'){
     if(!d.venue||!d.date)throw Error('Enter a date, time and venue.');
@@ -171,7 +192,10 @@ $('#review').onclick=()=>{
     $('#preview').hidden=false;$('#preview').scrollIntoView({block:'nearest'});
   }catch(e){$('#error').textContent=e.message}
 };
-$('#post').oninput=()=>{$('#preview').hidden=true};
+$('#post').oninput=()=>{
+  $('#preview').hidden=true;
+  if(editing.kind==='News')$('#publish').textContent=$('#post').elements.publishAt.value>MSCI.localTime(new Date())?'Schedule':'Publish';
+};
 $('#draft').formNoValidate=true;
 $('#post').onsubmit=event=>{
   event.preventDefault();
@@ -179,7 +203,9 @@ $('#post').onsubmit=event=>{
   if(!stage)return;
   try{
     const item=collect(stage);
-    if(stage==='published'&&!confirm('Publish to approved members?'))return;
+    const audience=item.details.audience==='public'?'everyone, including visitors':'approved members';
+    const when=item.details.publishAt>MSCI.localTime(new Date())?' on '+item.details.publishAt.replace('T',' ')+' London time':' now';
+    if(stage==='published'&&!confirm('Publish to '+audience+when+'?'))return;
     if(stage==='draft'&&editing.stage==='published'&&!confirm('Move this published item back to drafts?'))return;
     write(item,stage);
   }catch(e){$('#error').textContent=e.message}

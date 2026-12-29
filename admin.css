@@ -57,3 +57,5 @@ nav{margin-top:14px;display:flex;overflow:auto}nav button{white-space:nowrap}
 .bar h2{flex-basis:100%}#search{flex:1;min-width:130px}
 .entry{padding:16px}.actions{gap:6px}button{padding:10px}
 }
+label select{display:block;width:100%;font-weight:400;margin-top:5px}
+.scheduled{background:#e3edf8;color:#214d78}

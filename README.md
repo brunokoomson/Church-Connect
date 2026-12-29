@@ -25,6 +25,14 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 3. Refresh community.html while signed in as that user and open Administration. If an older preview server is still running, restart the preview to load the expanded file list. The MSCI desktop shortcut launches preview.ps1.
 4. In Members, approve confirmed accounts and promote trusted approved members as needed. Administrators can manage each other but cannot demote themselves. Demote before suspending another administrator. Suspension removes private feed access, while sign-in, personal profile and public samples stay available. The directory exposes names, emails, signup dates and account status to administrators, not private photos, dates of birth or phone numbers.
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Scheduled event times use the editor's local timezone. Dates describe content and do not delay publication.
-6. The community feed refreshes on page load, return to the tab and once per minute while visible. Approved members see samples until the first live post. Public welcome cards remain samples. Archive removes an item from the private feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
+6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
+
+## News and announcements
+
+Run MSCI-news.sql in the Supabase SQL Editor after the administration setup. Refresh the dashboard. The script retains existing posts and accounts. Existing news without a public audience remains for approved members only.
+
+In Administration → Announcements, select Create, enter the title and message, choose a category and optionally add an HTTPS image URL. Feature a post to place it ahead of ordinary news. Preview and save a draft or confirm publication. Choosing Public makes the message and image visible to anyone. The welcome page shows up to three public announcements. All news opens the searchable list with category filters.
+
+Leave the publication time blank for immediate publication. Scheduled announcements use London time. PostgreSQL checks the release time whenever the feed is requested. A nonexistent spring clock time is rejected and an ambiguous autumn time uses standard time. The Admin list estimates scheduled status using the device clock. Refresh for current counts.
 
 For an isolated permissions regression test, install @electric-sql/pglite 0.3.14 as a development dependency and run node test-admin.mjs from this directory. Tests use fictional accounts in memory and never connect to Supabase.
