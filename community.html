@@ -28,7 +28,7 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <p id="newsState" role="status"></p></div>
 <div id="eventTools" hidden>
 <select id="eventChoice" aria-label="Filter activities"><option>All upcoming</option><option>Services</option><option>Saved</option></select>
-<span>London time · Select a date to add it to your calendar.</span>
+<span>All times are shown in London time.</span>
 </div>
 <div class="grid"></div></main>
 <style>
@@ -163,7 +163,7 @@ if(type==='Activities'){
  card.className='eventCard';
  card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
 }
-if(body||item)card.append(button(type==='Activities'?'Details & calendar →':'Read more →',()=>{
+if(body||item)card.append(button(type==='Activities'?'View details →':'Read more →',()=>{
  const reader=$('#reader');
  if(item)MSCI.show($('#reading'),item);
  else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));

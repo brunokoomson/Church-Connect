@@ -153,7 +153,8 @@ function compose(kind,item){
   $('#inputs').replaceChildren();$('#error').textContent='';$('#preview').hidden=true;
   $('#draft').hidden=kind==='Settings';$('#publish').textContent=kind==='Settings'?'Save settings':'Publish';
   for(const key of ['title',...schemas[kind]]){
-    const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
+    if(key==='weeks' && !(+item?.details.weeks>1))continue;
+    const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{body:'Brief event description',eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
     if(newsOptions[key]){
       const select=node('select');select.name=key;
       for(const value of newsOptions[key])select.add(new Option(({members:'Approved members only',public:'Public · visible to everyone',yes:'Yes',no:'No'})[value]||value,value));
@@ -188,6 +189,7 @@ function collect(stage){
   if(stage==='published'&&[...$('#inputs').querySelectorAll('[required]')].some(el=>!d[el.name]))throw Error('Complete all required fields.');
   if(editing.kind==='Activities'){
     if(!d.venue||!d.date||!d.end)throw Error('Enter the venue, start and end.');
+    d.weeks=d.weeks||'1';
     if(!Number.isInteger(+d.weeks)||+d.weeks<1||+d.weeks>52)throw Error('Choose 1 to 52 dates.');
     d.date=MSCI.londonISO(d.date);d.end=MSCI.londonISO(d.end);
     if(+d.weeks>1&&Date.parse(d.end)-Date.parse(d.date)>=7*86400000)throw Error('Weekly events must end before the next date.');

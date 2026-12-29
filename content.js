@@ -24,10 +24,11 @@ const MSCI = (() => {
   }
   function show(container,item) {
     const d=item.details;
-    container.replaceChildren(node('small',item.kind==='News'?newsLabel(item):item.kind),node('h3',d.title));
+    container.replaceChildren(node('small',item.kind==='News'?newsLabel(item):item.kind==='Activities'?(d.eventType||'Event'):item.kind),node('h3',d.title));
     if (link(d.image)) container.append(image(d.image,d.title));
     const intro=summary(item);
     if (item.kind!=='News' && intro && intro!==String(d.body||'').slice(0,110)) container.append(node('strong',intro));
+    if(item.kind==='Activities' && d.body)container.append(node('h4','About this event'));
     for (const text of [d.verse,d.body,d.prayer,d.contact]) if (text) container.append(node('p',text,'postText'));
     if(item.kind==='Activities')eventActions(container,item);
     if (link(d.video)) {
@@ -78,44 +79,13 @@ const MSCI = (() => {
     const until=end?' – '+(dayFormat.format(start)===dayFormat.format(end)?'':dayFormat.format(end)+' ')+clock.format(end):'';
     return [dayFormat.format(start)+' · '+clock.format(start)+until+' London',d.venue,d.address].filter(Boolean).join(' · ');
   }
-  function calendar(item){
-    const d=item.details;
-    const stamp=date=>new Date(date).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-    const escape=value=>String(value||'').replace(/\\/g,'\\\\').replace(/\r\n|\n|\r/g,'\\n').replace(/[,;]/g,'\\$&');
-    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MSCI//Church Events//EN','BEGIN:VEVENT',
-      'UID:'+item.id+'-'+(item.index||0)+'@msci.local','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(d.date)];
-    if(d.end)lines.push('DTEND:'+stamp(d.end));
-    lines.push('SUMMARY:'+escape(d.title),'LOCATION:'+escape([d.venue,d.address].filter(Boolean).join(', ')),
-      'DESCRIPTION:'+escape(d.body),'END:VEVENT','END:VCALENDAR');
-    const encoder=new TextEncoder();
-    return lines.map(line=>{
-      let out='',bytes=0;
-      for(const ch of line){
-        const n=encoder.encode(ch).length;
-        if(bytes+n>75){out+='\r\n ';bytes=1}
-        out+=ch;bytes+=n;
-      }
-      return out;
-    }).join('\r\n')+'\r\n';
-  }
   function eventActions(container,item){
     const d=item.details,actions=node('div',null,'eventActions');
     if(+d.weeks>1)container.append(node('p',item.index==null?'Weekly · '+d.weeks+' dates':'Weekly · '+(item.index+1)+' of '+d.weeks));
     const map=node('a','Get directions ↗');
     map.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.address||d.venue);
     map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
-    if(item.id && item.index!=null){
-      const download=node('button','Add to calendar (.ics)');
-      download.type='button';
-      download.onclick=()=>{
-        const a=node('a');
-        a.href=URL.createObjectURL(new Blob([calendar(item)],{type:'text/calendar;charset=utf-8'}));
-        a.download='MSCI-'+localTime(new Date(d.date)).slice(0,10)+'.ics';
-        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      };
-      actions.append(download);
-    }
     container.append(actions);
   }
-  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,calendar};
+  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming};
 })();

@@ -14,9 +14,7 @@ assert.equal(events.upcoming([service],Date.parse('2031-01-01T00:00Z')).length,0
 assert.throws(()=>events.londonISO('2030-03-31T01:30'))
 assert.throws(()=>events.londonISO('2030-10-27T01:30'))
 assert.throws(()=>events.occurrences({...service,details:{...service.details,end:service.details.date}}))
-const file=events.calendar(dates[1])
-for(const line of file.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75)
-assert.ok(file.includes('DTSTART:20300331T090000Z\r\nDTEND:20300331T103000Z'))
-assert.ok(file.includes('LOCATION:Church\\, Hall\\, London'))
-assert.ok(file.replaceAll('\r\n ','').includes('Peace\\; hope\\n'+'🙏'.repeat(75)))
-console.log('PASS: recurrence, UK time changes, end validation, calendar times, escaping and folding')
+const single={...service,details:{...service.details,weeks:'1'}}
+assert.equal(events.upcoming([single],Date.parse('2030-03-01')).length,1)
+assert.match(events.summary(single),/10:00 – 11:30 London/)
+console.log('PASS: one-off events, service times, UK time changes and end validation')

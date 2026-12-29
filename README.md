@@ -29,11 +29,11 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 
 ## Services and events
 
-Administration → Events → Create supports one-off events and up to 52 weekly dates. Start and end use London time, including British Summer Time. Avoid ambiguous or skipped minutes on clock-change days. Preview before publishing. Editing or archiving a series affects every date. Add an optional HTTPS image URL and a street address for Google Maps directions.
+Administration → Events → Create publishes one date at a time. Enter a brief description for visitors and members. Start and end use London time, including British Summer Time. Avoid ambiguous or skipped minutes on clock-change days. Preview before publishing. Editing or archiving a series affects every date. Add an optional HTTPS image URL and a street address for Google Maps directions.
 
 Events default to approved members. For public events run MSCI-events.sql as a new Supabase query after administration setup and refresh the dashboard. Choosing Public exposes the event description, venue, address, image URL and schedule to anyone. The homepage shows the next three public dates. Activities shows all upcoming dates, including services in progress, and filters for services or saved dates.
 
-Details & calendar downloads one occurrence as an ICS file. Open or import it in your calendar. Later edits and cancellations do not automatically update imported dates. Run node test-events.mjs to check calendar generation and clock changes without network access.
+View details opens the description, time, venue and Get directions link. Run node test-events.mjs to check event dates and UK clock changes.
 
 ## News and announcements
 

@@ -21,7 +21,7 @@ const modal = $('dialog');
       const event=item.kind==='Activities';
       const card=MSCI.node('article'),d=item.details;
       if(MSCI.link(d.image))card.append(MSCI.image(d.image,d.title));
-      const read=MSCI.node('button',event?'Details & calendar →':'Read announcement →','link');
+      const read=MSCI.node('button',event?'View details →':'Read announcement →','link');
       read.onclick=()=>{dialog.setAttribute('aria-label',event?'Event details':'Church announcement');MSCI.show($('#storyBody'),item);dialog.showModal()};
       card.append(MSCI.node('small',event?d.eventType||'Event':MSCI.newsLabel(item)),MSCI.node('h3',d.title),MSCI.node('p',MSCI.summary(item)),read);
       (event?$('#eventCards'):cards).append(card);

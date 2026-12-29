@@ -68,4 +68,4 @@ dialog{max-height:92dvh;overflow:auto}dialog h2{margin:12px 0}#forgot:not([hidde
 .postImage{width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:16px}
 .postText{white-space:pre-wrap}
 
-.eventActions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:18px}.eventActions a{text-decoration:underline}.eventActions button{background:#172b49;color:white;border-radius:24px;padding:10px 16px}
+.eventActions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:18px}.eventActions a{text-decoration:underline}
