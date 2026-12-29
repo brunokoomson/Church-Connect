@@ -63,3 +63,5 @@ label select{display:block;width:100%;font-weight:400;margin-top:5px}
 .sermonMedia{display:grid;justify-items:start;gap:12px;margin:12px 0;grid-template-columns:minmax(0,1fr)}
 .scriptureLinks a{display:block;padding:4px 0}
 #preview{overflow-wrap:anywhere}
+.devotionVerse{border-left:4px solid #b48a41;margin:18px 0;padding:12px 18px;font:22px/1.5 Georgia;background:white}
+.devotionVerse cite{display:block;margin-top:12px;font:600 15px "Segoe UI",sans-serif;color:#795623}
