@@ -45,5 +45,39 @@ const archive=()=>get("mcci_write('"+id+"','News','archived','{\"title\":\"Examp
 await archive();await assert.rejects(archive())
 assert.equal((await feed()).items.length,0)
 assert.equal((await overview()).audit.length,8)
+// Test promotion of a different, eligible member, not just self-promotion.
+const c=a.slice(0,-1)+'3'
+await sql(`reset role; insert into auth.users(id,email) values ('${c}','c@example.invalid')`)
+await as(a)
+await get("mcci_manage('"+c+"','Approve')")
+const promoteOther=()=>get("mcci_manage('"+c+"','Promote')")
+const categories=['Activities','News','Sermons','Devotions']
+const post=(kind,stage)=>db.query('select mcci_write(null,$1,$2,$3,null)',[
+  kind,stage,JSON.stringify({title:'Test',date:'2030-01-01T10:00:00Z',venue:'Chapel',body:'Test content'})
+])
+async function verifyRestricted(role){
+  await assert.rejects(promoteOther(),{code:'42501'})
+  for(const kind of categories) for(const stage of ['draft','published']){
+    await assert.rejects(post(kind,stage),{code:'42501'})
+  }
+  console.log('PASS: blocked promotion and all four draft/publish actions for',role)
+}
+await sql('reset role; set role anon')
+await verifyRestricted('guest')
+await as(b);await verifyRestricted('suspended member')
+await as(a);await manage('Approve')
+await as(b);await verifyRestricted('approved member')
+await as(a);await manage('Promote')
+await as(b);await promoteOther()
+for(const kind of categories){
+  await post(kind,'draft')
+  await post(kind,'published')
+}
+await as(c)
+assert.equal((await feed()).role,'admin')
+assert.deepEqual((await feed()).items.map(x=>x.kind).sort(),[...categories].sort())
+await as(a);await manage('Demote')
+await as(b);await verifyRestricted('demoted administrator')
+console.log('PASS: second administrator promoted a third and published all four categories')
 console.log('PASS: setup, owner, guest, pending, approved, role changes, suspension, publishing, archive, stale writes, audit')
 await db.close()
