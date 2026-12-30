@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const {node,types}=MSCI;
+const {node,types}=ChurchConnect;
 const sections=['Overview','Members',...types,'Settings','Audit log'];
 const labels={Activities:'Events',Devotions:'Devotionals',News:'Announcements'};
 const titleOf=key=>labels[key]||key;
@@ -33,9 +33,9 @@ async function load(message=''){
   const ticket=++version;
   $('#refresh').disabled=true;
   try{
-    const result=await client.rpc('mcci_overview');
+    const result=await client.rpc('church_connect_overview');
     if(!result.error){
-      const [news,events,feed]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events'),client.rpc('mcci_feed')]);
+      const [news,events,feed]=await Promise.all([client.rpc('church_connect_public_news'),client.rpc('church_connect_public_events'),client.rpc('church_connect_feed')]);
       devotionDay=feed.data?.devotionDay;
       newsReady=!news.error;eventsReady=!events.error;
     }
@@ -82,20 +82,20 @@ function person(m){
     for (const op of ops) buttons.push(action(verbs[op],()=>{
       const note={Promote:'They will be able to publish, edit church settings, manage members and appoint other admins.',Demote:'They will keep member access and lose all administrator permissions.',Suspend:'They will lose access to member content.',Approve:'They will gain access to member content.'};
       const result={Promote:'Administrator access granted. Refresh the community page to see Administration.',Demote:'Role changed to member. Administrator access removed.',Approve:'Member approved. You can now select Make admin.'};
-      if(confirm(verbs[op]+' — '+m.email+'?\n\n'+note[op])) change('mcci_manage',{person:m.id,operation:op},result[op]||'Membership updated.');
+      if(confirm(verbs[op]+' — '+m.email+'?\n\n'+note[op])) change('church_connect_manage',{person:m.id,operation:op},result[op]||'Membership updated.');
     },op==='Approve'||op==='Promote'?'primary':''));
   }
   row((m.name||'Member')+(m.id===uid?' (you)':''),[m.email,m.role==='admin'?'Administrator':'Member',m.verified?'Joined '+new Date(m.joined).toLocaleDateString():'Awaiting email verification'].join(' · '),m.status,buttons);
 }
 function write(item,stage){
-  return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));
+  return change('church_connect_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));
 }
 let newsReady=false,eventsReady=false,devotionDay;
-const stageOf=c=>['News','Devotions'].includes(c.kind)&&c.stage==='published'&&c.details.publishAt>MSCI.localTime(new Date())?'scheduled':c.stage;
+const stageOf=c=>['News','Devotions'].includes(c.kind)&&c.stage==='published'&&c.details.publishAt>ChurchConnect.localTime(new Date())?'scheduled':c.stage;
 function contentRow(c){
   const next=c.stage==='archived'?'draft':'archived';
   const label=next==='draft'?'Restore draft':'Archive';
-  const sub=c.kind==='News'?[MSCI.newsLabel(c),c.details.audience==='public'?'Public':'Members only',c.details.publishAt?c.details.publishAt.slice(11)+' London':'',MSCI.summary(c)].filter(Boolean).join(' · '):MSCI.summary(c);
+  const sub=c.kind==='News'?[ChurchConnect.newsLabel(c),c.details.audience==='public'?'Public':'Members only',c.details.publishAt?c.details.publishAt.slice(11)+' London':'',ChurchConnect.summary(c)].filter(Boolean).join(' · '):ChurchConnect.summary(c);
   const extra=c.kind==='Activities'?' · '+(c.details.audience==='public'?'Public':'Members only')+(+c.details.weeks>1?' · Weekly × '+c.details.weeks:''):'';
   const release=c.kind==='Devotions'&&c.details.publishAt?' · '+c.details.publishAt.slice(11)+' London':'';
   row(c.details.title,sub+extra+release,stageOf(c),[action('Edit',()=>compose(c.kind,c)),action(label,()=>{
@@ -123,7 +123,7 @@ function draw(){
       ['Announcements',published.filter(c=>c.kind==='News').length,'News','published'],
       ['Sermons',published.filter(c=>c.kind==='Sermons').length,'Sermons','published'],
       ['Devotions',published.filter(c=>c.kind==='Devotions').length,'Devotions','published'],
-      ['Upcoming events',MSCI.upcoming(published).length,'Activities','published']
+      ['Upcoming events',ChurchConnect.upcoming(published).length,'Activities','published']
     ]){
       const card=action(name,()=>go(key,choice));card.prepend(node('b',count));stats.append(card);
     }
@@ -138,7 +138,7 @@ function draw(){
     }
   }else if(current==='Settings'){
     const item=items.find(c=>c.kind==='Settings');
-    row(item?.details.title||'MSCI','Manage the logo, header background, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
+    row(item?.details.title||'Church Connect','Manage the logo, header background, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
   }else items.filter(c=>c.kind===current&&(filter.value==='All'||stageOf(c)===filter.value)&&matches(Object.values(c.details).join(' '))).forEach(contentRow);
   if(!list.children.length)row(overview?'No pending applications':'No entries found',overview?'New registrations will appear here.':'');
 }
@@ -196,8 +196,8 @@ function photoField(kind,key,value){
     status.textContent='';sample.replaceChildren();clear.hidden=!next;
     $('#preview').hidden=true;
     if(!next)return;
-    if(!MSCI.hasImage(next)){status.textContent=state.error='Enter an HTTPS image URL.';return}
-    const img=MSCI.image(next,title+' preview');
+    if(!ChurchConnect.hasImage(next)){status.textContent=state.error='Enter an HTTPS image URL.';return}
+    const img=ChurchConnect.image(next,title+' preview');
     img.onerror=()=>{status.textContent='Preview unavailable. Check the image link.'};
     if(background)img.className='bannerSample';
     sample.append(img);
@@ -220,9 +220,9 @@ function photoField(kind,key,value){
   url.oninput=()=>{
     const text=url.value.trim();
     update(text);
-    if(text&&!MSCI.link(text)){sample.replaceChildren();status.textContent=state.error='Enter an HTTPS image URL.'}
+    if(text&&!ChurchConnect.link(text)){sample.replaceChildren();status.textContent=state.error='Enter an HTTPS image URL.'}
   };
-  if(MSCI.link(value)){url.value=value;url.hidden=false}
+  if(ChurchConnect.link(value)){url.value=value;url.hidden=false}
   controls.append(choose,paste,clear);
   box.append(node('legend',title),hint,controls,file,url,sample,status);
   $('#inputs').append(box);update(value);
@@ -253,11 +253,11 @@ function compose(kind,item){
     if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
     if(kind==='Settings'){
-      if(key==='title')value=value||'MSCI';
+      if(key==='title')value=value||'Church Connect';
       else{input.required=false;label.textContent+=' (optional)'}
     }
     if(kind==='Devotions'){
-      if(key==='date'&&!value)value=MSCI.localTime(new Date()).slice(0,10);
+      if(key==='date'&&!value)value=ChurchConnect.localTime(new Date()).slice(0,10);
       if(key==='releaseTime'){input.type='time';value=item?.details.publishAt?.slice(11)||'00:00'}
       if(key==='reference')input.placeholder='Psalm 23:1 · KJV';
     }
@@ -265,19 +265,19 @@ function compose(kind,item){
     if(key==='weeks'){input.type='number';input.min=1;input.max=52;value=value||1}
     if(key==='date'||key==='end'){
       input.type=kind==='Activities'?'datetime-local':'date';
-      if(kind==='Activities'&&value)value=MSCI.localTime(new Date(value));
+      if(kind==='Activities'&&value)value=ChurchConnect.localTime(new Date(value));
     }
     input.maxLength=key==='title'?150:key==='body'?16000:key==='notes'?22000:2000;
     input.value=value;label.append(input);$('#inputs').append(label);
     if(key==='video')$('#inputs').append(node('p','Use a public or unlisted recording with embedding enabled. Test it in Preview before publishing. Anyone with an unlisted link can share it.'));
   }
-  if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
-  if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
+  if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need church-connect-news.sql in Supabase. You can still save drafts and publish immediately to members.';
+  if(kind==='News'&&item?.details.publishAt>ChurchConnect.localTime(new Date()))$('#publish').textContent='Schedule';
   if(kind==='Notifications')$('#inputs').append(node('p','This in-app message appears for approved members who have church messages enabled. Other posts already create alerts automatically.'));
-  if(kind==='Activities'&&!eventsReady)$('#error').textContent='Member events are ready. Run MSCI-events.sql in Supabase to enable public events.';
+  if(kind==='Activities'&&!eventsReady)$('#error').textContent='Member events are ready. Run church-connect-events.sql in Supabase to enable public events.';
   if(kind==='Devotions'){
     $('#inputs').append(node('p','One reading per London day. Past dates go straight into the member archive. Leave older readings published to keep them available.'));
-    if(!devotionDay)$('#error').textContent='Save drafts now. Run MSCI-devotions.sql in Supabase and refresh before publishing.';
+    if(!devotionDay)$('#error').textContent='Save drafts now. Run church-connect-devotions.sql in Supabase and refresh before publishing.';
     updateRelease();
   }
   editor.showModal();editor.scrollTop=0;
@@ -286,42 +286,42 @@ function collect(stage){
   const d=Object.fromEntries([...new FormData($('#post'))].map(([k,v])=>[k,v.trim()]));
   if(!d.title)throw Error('Enter a title.');
   if(editing.kind==='Devotions'){
-    if(stage==='published'&&!devotionDay)throw Error('Run MSCI-devotions.sql and refresh before publishing daily readings.');
+    if(stage==='published'&&!devotionDay)throw Error('Run church-connect-devotions.sql and refresh before publishing daily readings.');
     d.publishAt=d.date+'T'+d.releaseTime;
-    if(stage==='published')MSCI.londonISO(d.publishAt);
+    if(stage==='published')ChurchConnect.londonISO(d.publishAt);
   }
   if(stage==='published'&&editing.kind==='News'&&!newsReady&&(d.audience==='public'||d.publishAt))
-    throw Error('Apply MSCI-news.sql in Supabase, then refresh the dashboard to enable public or scheduled posts.');
+    throw Error('Apply church-connect-news.sql in Supabase, then refresh the dashboard to enable public or scheduled posts.');
   if(stage==='published'&&[...$('#inputs').querySelectorAll('[required]')].some(el=>!d[el.name]))throw Error('Complete all required fields.');
   delete d.releaseTime;
   if(editing.kind==='Activities'){
     if(!d.venue||!d.date||!d.end)throw Error('Enter the venue, start and end.');
     d.weeks=d.weeks||'1';
     if(!Number.isInteger(+d.weeks)||+d.weeks<1||+d.weeks>52)throw Error('Choose 1 to 52 dates.');
-    d.date=MSCI.londonISO(d.date);d.end=MSCI.londonISO(d.end);
+    d.date=ChurchConnect.londonISO(d.date);d.end=ChurchConnect.londonISO(d.end);
     if(+d.weeks>1&&Date.parse(d.end)-Date.parse(d.date)>=7*86400000)throw Error('Weekly events must end before the next date.');
-    MSCI.occurrences({details:d});
-    if(stage==='published'&&d.audience==='public'&&!eventsReady)throw Error('Run MSCI-events.sql in Supabase and refresh before publishing publicly.');
+    ChurchConnect.occurrences({details:d});
+    if(stage==='published'&&d.audience==='public'&&!eventsReady)throw Error('Run church-connect-events.sql in Supabase and refresh before publishing publicly.');
   }
   for(const photo of photos){
     if(photo.pending)throw Error('Wait for the photo to finish preparing.');
     if(photo.error)throw Error(photo.error);
     d[photo.key]=photo.value;
   }
-  if(d.video&&!MSCI.videoId(d.video))throw Error('Paste an HTTPS YouTube video or live recording link, rather than a channel or playlist.');
+  if(d.video&&!ChurchConnect.videoId(d.video))throw Error('Paste an HTTPS YouTube video or live recording link, rather than a channel or playlist.');
   if(editing.kind==='Sermons'&&JSON.stringify({...d,image:''}).length>48000)throw Error('Shorten the sermon notes or description before saving.');
   return {...editing,details:d};
 }
 $('#review').onclick=()=>{
   try{
-    MSCI.show($('#preview'),collect('draft'));$('#error').textContent='';
+    ChurchConnect.show($('#preview'),collect('draft'));$('#error').textContent='';
     $('#preview').hidden=false;$('#preview').scrollIntoView({block:'nearest'});
   }catch(e){$('#error').textContent=e.message}
 };
 function updateRelease(){
   const inputs=$('#post').elements;
   const release=editing.kind==='Devotions'?inputs.date.value+'T'+inputs.releaseTime.value:inputs.publishAt.value;
-  $('#publish').textContent=release>MSCI.localTime(new Date())?'Schedule':'Publish';
+  $('#publish').textContent=release>ChurchConnect.localTime(new Date())?'Schedule':'Publish';
 }
 editor.addEventListener('close',()=>$('#preview').replaceChildren());
 $('#post').oninput=()=>{
@@ -337,7 +337,7 @@ $('#post').onsubmit=event=>{
   try{
     const item=collect(stage);
     const audience=item.details.audience==='public'?'everyone, including visitors':'approved members';
-    const when=item.details.publishAt>MSCI.localTime(new Date())?' on '+item.details.publishAt.replace('T',' ')+' London time':' now';
+    const when=item.details.publishAt>ChurchConnect.localTime(new Date())?' on '+item.details.publishAt.replace('T',' ')+' London time':' now';
     if(stage==='published'&&!confirm(item.kind==='Settings'?'Save church settings? The header background is visible to everyone.':'Publish to '+audience+when+'?'))return;
     if(stage==='draft'&&editing.stage==='published'&&!confirm('Move this published item back to drafts?'))return;
     write(item,stage);

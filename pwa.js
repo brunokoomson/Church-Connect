@@ -28,7 +28,7 @@
   const pane=byId('pushBox'),note=byId('pushNote'),toggle=byId('pushToggle'),test=byId('pushTest');
   let account,reg,sub,key;
   async function rpc(action,device){
-    const {data,error}=await client.rpc('msci_device',{action,device:device?.toJSON()||null});
+    const {data,error}=await client.rpc('church_connect_device',{action,device:device?.toJSON()||null});
     if(error)throw Error(error.code);
     return data;
   }
@@ -47,9 +47,9 @@
   }
   async function inspect(){
     status('Checking this device…');
-    if(apple&&!standalone)return status('Add MSCI to your Home Screen in Safari and open it from the icon to enable push.');
+    if(apple&&!standalone)return status('Add Church Connect to your Home Screen in Safari and open it from the icon to enable push.');
     if(!('PushManager' in window)||!('Notification' in window))return status('This browser does not support push here. Try Chrome on Android or the installed app on iPhone.');
-    if(Notification.permission==='denied')return status('Notifications are blocked. Allow MSCI notifications in your device or browser settings and reopen this panel.');
+    if(Notification.permission==='denied')return status('Notifications are blocked. Allow Church Connect notifications in your device or browser settings and reopen this panel.');
     try{
       reg=await ready;
       if(!reg?.pushManager)throw Error();
@@ -58,7 +58,7 @@
       if(!result?.key)return status('Push setup is pending. In-app notifications are still available.');
       key=Uint8Array.from(atob(result.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
       if(result.enabled)status('Push is on. Your saved categories and reminder time apply. Signing out turns push off here.','Turn off push',true);
-      else status('Get alerts for your saved preferences even when MSCI is closed. Your device may show alerts on the lock screen.','Enable push');
+      else status('Get alerts for your saved preferences even when Church Connect is closed. Your device may show alerts on the lock screen.','Enable push');
     }catch(e){status(e.message==='PGRST202'?'Push setup is pending. In-app notifications are still available.':'Unable to check push. Close this panel and retry when connected.')}
   }
   pane.ontoggle=()=>{if(pane.open)inspect()};

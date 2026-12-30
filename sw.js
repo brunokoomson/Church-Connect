@@ -1,7 +1,7 @@
 const root=self.registration.scope;
-const prefix='msci:'+root+':';
-const version=prefix+'3';
-const files=['offline.html','msci-180.png','msci-192.png','msci-512.png','manifest.webmanifest','welcome.css','sunrise.svg','pwa.js','content.js','accounts.js','welcome.js','members.js','feed.js','supabase.min.js','supabase-config.js','admin.js','admin.css'];
+const prefix='church-connect:'+root+':';
+const version=prefix+'4';
+const files=['offline.html','church-connect-180.png','church-connect-192.png','church-connect-512.png','manifest.webmanifest','welcome.css','sunrise.svg','pwa.js','content.js','accounts.js','welcome.js','members.js','feed.js','supabase.min.js','supabase-config.js','admin.js','admin.css'];
 const url=file=>new URL(file,root).href;
 const assets=new Set(files.map(url));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -25,8 +25,8 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
  let kind='';
  try{kind=e.data.json().kind}catch{}
- const messages=new Map([['News','A church announcement is available.'],['Devotions','Your daily devotion is ready.'],['Activities','A new event is available.'],['Sermons','A new sermon is available.'],['Reminder','An event is coming up. Open MSCI for details.'],['Test','Push notifications are working on this device.']]);
- e.waitUntil(self.registration.showNotification('MSCI',{body:messages.get(kind)||'You have a new church message.',icon:url('msci-192.png'),tag:'msci-'+kind}));
+ const messages=new Map([['News','A church announcement is available.'],['Devotions','Your daily devotion is ready.'],['Activities','A new event is available.'],['Sermons','A new sermon is available.'],['Reminder','An event is coming up. Open Church Connect for details.'],['Test','Push notifications are working on this device.']]);
+ e.waitUntil(self.registration.showNotification('Church Connect',{body:messages.get(kind)||'You have a new church message.',icon:url('church-connect-192.png'),tag:'church-connect-'+kind}));
 });
 self.addEventListener('notificationclick',e=>{
  e.notification.close();

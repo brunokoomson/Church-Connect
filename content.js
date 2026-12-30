@@ -1,5 +1,5 @@
 // Shared rendering for the editor preview and community reader.
-const MSCI = (() => {
+const ChurchConnect = (() => {
   const types = ['News','Activities','Sermons','Devotions','Notifications'];
   function node(tag,text,css) {
     const el=document.createElement(tag);
@@ -19,12 +19,12 @@ const MSCI = (() => {
     if (kind==='Activities' && date) return eventSummary(d);
     return [date,d.venue,d.speaker,d.reference,d.series].filter(Boolean).join(' · ') || String(d.body||'').slice(0,110);
   }
-  const stored=value=>/^msci:[a-f0-9-]{36}$/.test(value);
+  const stored=value=>/^church-connect:[a-f0-9-]{36}$/.test(value);
   const raster=value=>/^data:image\/(jpeg|png|webp);base64,/.test(value);
   const hasImage=value=>stored(value)||raster(value)||!!link(value);
   async function resolveImage(value){
     if(!stored(value))return raster(value)?value:link(value);
-    const {data}=await client.rpc('msci_image',{ref:value.slice(5)});
+    const {data}=await client.rpc('church_connect_image',{ref:value.slice('church-connect:'.length)});
     return raster(data)?data:'';
   }
   function image(url,alt) {
@@ -39,7 +39,7 @@ const MSCI = (() => {
     const ticket=++headerRequest;
     const hero=document.querySelector('.hero');
     if(!hero)return;
-    const {data,error}=await client.rpc('msci_header');
+    const {data,error}=await client.rpc('church_connect_header');
     if(error||ticket!==headerRequest||shown===data)return;
     const src=await resolveImage(data);
     if(ticket!==headerRequest)return;
@@ -230,11 +230,11 @@ const MSCI = (() => {
     const kind=shareKinds[item.kind];
     if(!kind||!item.id)return null;
     const event=item.kind==='Activities';
-    const url=new URL('https://brunokoomson.github.io/MSCI-App/community.html');
+    const url=new URL('https://brunokoomson.github.io/Church-Connect/community.html');
     url.searchParams.set('share',item.id+(event?'.'+(item.index??0):''));
     const open=event&&item.details.audience==='public';
-    const title=open?item.details.title+' · MSCI':'MSCI '+kind;
-    const text=open?title+'\n'+summary(item):'Open this MSCI '+kind+' with your approved member account.';
+    const title=open?item.details.title+' · Church Connect':'Church Connect '+kind;
+    const text=open?title+'\n'+summary(item):'Open this Church Connect '+kind+' with your approved member account.';
     return {title,text,url:url.href};
   }
   function sharedItem(posts,key){

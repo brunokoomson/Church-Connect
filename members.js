@@ -20,7 +20,7 @@ async function loadProfile(id) {
   feedback.textContent = 'Loading profile…';
   edit.disabled = true;
   try {
-    const {data,error} = await client.from('mcci_profiles').select('*').eq('user_id',id).maybeSingle();
+    const {data,error} = await client.from('church_connect_profiles').select('*').eq('user_id',id).maybeSingle();
     if (request !== generation) return;
     if (error) throw error;
     record = data || {full_name:currentUser.user_metadata?.full_name || ''};
@@ -112,7 +112,7 @@ $('#memberForm').onsubmit = async event => {
   writing = fields.disabled = save.disabled = cancel.disabled = $('#closeMember').disabled = true;
   feedback.textContent = 'Saving…';
   try {
-    const {data,error} = await client.from('mcci_profiles').upsert(row).select().single();
+    const {data,error} = await client.from('church_connect_profiles').upsert(row).select().single();
     if (request !== generation) return;
     if (error) throw error;
     record = data;

@@ -5,10 +5,10 @@ const inboxUI=(()=>{
   const checks={};
   let owner=null,posts=[],prefs={...defaults},seen=new Set(),generation=0,pending=false,mode='',warning='';
   for(const [kind,label] of Object.entries(categories)){
-    const row=MSCI.node('label',label),input=MSCI.node('input');
+    const row=ChurchConnect.node('label',label),input=ChurchConnect.node('input');
     input.type='checkbox';checks[kind]=input;row.append(input);$('#categories').append(row);
   }
-  const storageKey=id=>'msci.alerts.v1.'+id;
+  const storageKey=id=>'church-connect.alerts.v1.'+id;
   function readLocal(id){
     try{
       const saved=JSON.parse(localStorage.getItem(storageKey(id)));
@@ -30,7 +30,7 @@ const inboxUI=(()=>{
       $('#inboxNote').textContent='Loading notifications…';
       return;
     }
-    const rows=MSCI.notifications(posts,prefs);
+    const rows=ChurchConnect.notifications(posts,prefs);
     const count=rows.filter(r=>!seen.has(r.key)).length;
     bell.hidden=false;badge.hidden=!count;badge.textContent=count>99?'99+':String(count);
     bell.setAttribute('aria-label','Notifications, '+count+' unread');
@@ -43,7 +43,7 @@ const inboxUI=(()=>{
     for(const row of rows){
       const {item,key,reminder,time}=row, fresh=!seen.has(key);
       if(unreadOnly&&!fresh)continue;
-      const box=MSCI.node('div',null,'alertItem'+(fresh?' fresh':''));
+      const box=ChurchConnect.node('div',null,'alertItem'+(fresh?' fresh':''));
       const open=button('',()=>{
         openReading(item);
         if(fresh)save([key]);
@@ -51,8 +51,8 @@ const inboxUI=(()=>{
       open.className='alertOpen';open.disabled=pending;
       const date=new Date(time).toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       const label=reminder?'Event reminder':categories[item.kind];
-      open.append(MSCI.node('small',(fresh?'Unread · ':'')+label+' · '+date+' London'),
-        MSCI.node('b',item.details.title),MSCI.node('span',MSCI.summary(item)));
+      open.append(ChurchConnect.node('small',(fresh?'Unread · ':'')+label+' · '+date+' London'),
+        ChurchConnect.node('b',item.details.title),ChurchConnect.node('span',ChurchConnect.summary(item)));
       box.append(open);
       if(fresh){
         const mark=button('Mark as read',()=>save([key]));
@@ -60,7 +60,7 @@ const inboxUI=(()=>{
       }
       list.append(box);
     }
-    if(!list.children.length)list.append(MSCI.node('p',unreadOnly?'You’re all caught up.':'No recent alerts for your selected categories.'));
+    if(!list.children.length)list.append(ChurchConnect.node('p',unreadOnly?'You’re all caught up.':'No recent alerts for your selected categories.'));
   }
   async function sync(marks=[],choices=null,writing=false){
     if(!owner||pending)return;
@@ -69,7 +69,7 @@ const inboxUI=(()=>{
     if(writing){pending=true;$('#applySettings').disabled=true;paint()}
     try{
       const importing=!!local&&!writing;
-      const {data,error}=await client.rpc('msci_inbox',{
+      const {data,error}=await client.rpc('church_connect_inbox',{
         account:id,marks:local?[...new Set([...local.read,...marks])]:marks,
         preferences:choices||local?.choices||null,initial_sync:importing
       });
@@ -108,7 +108,7 @@ const inboxUI=(()=>{
     const el=e.currentTarget;
     el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));paint();
   };
-  $('#markEverything').onclick=()=>save(MSCI.notifications(posts,prefs).filter(r=>!seen.has(r.key)).map(r=>r.key));
+  $('#markEverything').onclick=()=>save(ChurchConnect.notifications(posts,prefs).filter(r=>!seen.has(r.key)).map(r=>r.key));
   $('#preferences').onclick=()=>{
     for(const [kind,input] of Object.entries(checks))input.checked=prefs[kind];
     $('#leadTime').value=String(prefs.hours);
@@ -131,13 +131,13 @@ const inboxUI=(()=>{
   let account=null,sequence=0,cache='';
   let opened='';
   function openShared(items){
-    const key=MSCI.shareKey(location.search);
+    const key=ChurchConnect.shareKey(location.search);
     if(!key||opened===key)return;
-    const item=MSCI.sharedItem(items,key);
+    const item=ChurchConnect.sharedItem(items,key);
     opened=key;
     if(item){openReading(item);return}
     const message=account?'This item is unavailable or your account does not have access.':'Sign in to view members-only content. This link may also have expired.';
-    $('#reading').replaceChildren(MSCI.node('h3','Shared MSCI link'),MSCI.node('p',message));
+    $('#reading').replaceChildren(ChurchConnect.node('h3','Shared Church Connect link'),ChurchConnect.node('p',message));
     if(!account)$('#reading').append(button('Log in',()=>location.assign('index.html?account=login&share='+key)));
     $('#reader').showModal();
   }
@@ -147,7 +147,7 @@ const inboxUI=(()=>{
     newsCategory.replaceChildren(new Option('All categories',''));
     for(const name of [...categories].sort())newsCategory.add(new Option(name,name));
     if(categories.has(choice))newsCategory.value=choice;
-    entries=posts.length?posts.sort(MSCI.sortPosts).map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]):samples;
+    entries=posts.length?posts.sort(ChurchConnect.sortPosts).map(c=>[c.kind,c.details.title,ChurchConnect.summary(c),c.details.body,c]):samples;
   }
   function reset(){
     memberAccess=false;readingDay='';
@@ -155,15 +155,15 @@ const inboxUI=(()=>{
     if(tab==='Notifications')tab='Home';
     $('#shareBox').close();$('#reader').close();$('#reading').replaceChildren();
     entries=samples;brand.textContent=original;
-    $('footer').textContent='MSCI';
+    $('footer').textContent='Church Connect';
     render();
   }
   async function refresh(){
-    MSCI.header();
+    ChurchConnect.header();
     const request=++sequence;
-    const {data,error}=account?await client.rpc('mcci_feed'):{};
+    const {data,error}=account?await client.rpc('church_connect_feed'):{};
     const approved=data?.status==='approved';
-    const [guests,events]=approved?[]:await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
+    const [guests,events]=approved?[]:await Promise.all([client.rpc('church_connect_public_news'),client.rpc('church_connect_public_events')]);
     if(sequence!==request)return;
     const key=JSON.stringify([data,guests?.data,guests?.error?.code,events?.data,events?.error?.code,error?.code]);
     if(cache===key){
@@ -176,7 +176,7 @@ const inboxUI=(()=>{
     $('#newsState').textContent=guests?.error&&guests.error.code!=='PGRST202'?'Public news unavailable. Please retry later.':'';
     if(!approved){
       setPosts([...(guests?.data||[]),...(events?.data||[])]);
-      if(entries!==samples)$('footer').textContent='MSCI · Public updates';
+      if(entries!==samples)$('footer').textContent='Church Connect · Public updates';
       render();
       if(!error&&!events?.error)openShared(events?.data||[]);
     }
@@ -192,12 +192,12 @@ const inboxUI=(()=>{
     const settings=data.items.find(c=>c.kind==='Settings')?.details;
     if(settings){
       brand.textContent=settings.title;
-      if(MSCI.hasImage(settings.image))brand.prepend(MSCI.image(settings.image,'Church logo'));
+      if(ChurchConnect.hasImage(settings.image))brand.prepend(ChurchConnect.image(settings.image,'Church logo'));
       if(settings.body)$('#approval').textContent+=' · '+settings.body;
     }
     setPosts(posts);
     inboxUI.update(account,posts);
-    $('footer').textContent=[settings?.title||'MSCI',settings?.contact].filter(Boolean).join(' · ');
+    $('footer').textContent=[settings?.title||'Church Connect',settings?.contact].filter(Boolean).join(' · ');
     if(location.hash==='#Notifications')tab='Notifications';
     render();
     openShared(posts);
