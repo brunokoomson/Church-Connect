@@ -24,6 +24,12 @@ const inboxUI=(()=>{
   }
   function paint(){
     if(!owner||!memberAccess){bell.hidden=true;return}
+    if(!mode&&!warning){
+      bell.hidden=true;
+      $('#preferences').disabled=$('#markEverything').disabled=true;
+      $('#inboxNote').textContent='Loading notifications…';
+      return;
+    }
     const rows=MSCI.notifications(posts,prefs);
     const count=rows.filter(r=>!seen.has(r.key)).length;
     bell.hidden=false;badge.hidden=!count;badge.textContent=count>99?'99+':String(count);

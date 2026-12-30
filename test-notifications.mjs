@@ -20,4 +20,13 @@ assert.equal(notifications(posts,{...prefs,News:false,Sermons:false},now).length
 assert.equal(notifications([post('News',{publishAt:'2030-06-01T11:01'})],prefs,now).length,0)
 assert.equal(notifications([{...event,stage:'draft'},post('Settings')],prefs,now).length,0)
 assert.equal(notifications(posts,prefs,now+31*24*hour).length,0)
+const sunday={...event,changed:'2026-12-29T18:32Z',details:{date:'2027-01-03T10:00Z',end:'2027-01-03T13:00Z'}}
+for(const hours of [1,24,48]){
+  const due=Date.parse(sunday.details.date)-hours*hour
+  const at=time=>notifications([sunday],{...prefs,hours},time)
+  assert.ok(!at(due-1)[0].reminder)
+  assert.ok(at(due)[0].reminder)
+  assert.equal(at(due)[0].key,at(due+hour-1)[0].key)
+  assert.equal(at(due+hours*hour).length,0)
+}
 console.log('PASS: inbox categories, duplicate prevention, release boundaries, preferences and reminders')
