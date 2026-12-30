@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+:root{--ink:#142d49;--gold:#edce8f;--rule:#e4dfd3;--muted:#516478}
+body{margin:0;background:#f9f7f1;color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:inherit}#gate{max-width:660px;margin:12vh auto;padding:32px}
+#workspace{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(155deg,#10253e,#1e4260);color:white;padding:32px 18px}
+.brand{font: bold 26px Georgia;letter-spacing:3px;text-decoration:none;display:block;margin:0 10px}
+.brand span,aside small{color:var(--gold)}
+aside small{display:block;margin:6px 12px 36px}
+small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.7px;color:#795623}
+nav{display:grid;gap:5px}
+.back{display:block;padding:24px 12px;text-decoration:none}
+button,input,textarea,select{font:inherit;border:1px solid #c8cfd4;padding:10px 14px;border-radius:10px;background:white;color:inherit;max-width:100%}
+button{font-size:14px;font-weight:600;cursor:pointer}
+button:hover{border-color:#ad7b29;background:#f8efd9}
+button:disabled{opacity:.6;cursor:wait}
+nav button{color:white;background:none;border:0;text-align:left;font-size:15px}
+nav button:hover{background:#ffffff22}
+nav [aria-current=page],nav [aria-current=page]:hover{background:var(--gold);color:#132943}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.primary:hover{background:#275075}
+main{padding:clamp(18px,4vw,58px);width:100%;max-width:1460px;margin:auto;margin-top:0}
+h1,h2,h3{font:normal clamp(34px,4vw,48px)/1.14 Georgia;margin:8px 0}
+h2{font-size:26px;margin-right:auto}h3{font-size:22px}
+header,.bar,.actions,.entry{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.entry{justify-content:space-between}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+#stats button{border-color:var(--rule);text-align:left;color:var(--muted);padding:18px}
+#stats b{display:block;font:36px Georgia;color:var(--ink);margin-bottom:6px}
+#stats button:first-child{background:var(--ink);color:white}
+#stats button:first-child b{color:var(--gold)}
+.bar{margin:28px 0 16px}
+#list,dialog{background:white;border:1px solid var(--rule);border-radius:18px;overflow-wrap:anywhere}
+.entry{padding:18px 20px;border-bottom:1px solid var(--rule)}
+.entry:last-child{border:none}
+.entry>div:first-child{flex:1;min-width:min(100%,220px)}
+.entry p,#notice{margin:4px 0;color:var(--muted);font-size:14px}
+#notice{margin:14px 0}
+.badge{display:inline-block;background:#f6edda;color:#794d0b;border-radius:18px;font-size:13px;padding:4px 11px;text-transform:capitalize}
+.approved,.published{background:#e4f2ec;color:#175a40}
+.suspended,.archived{background:#f3e8e6;color:#813f36}
+dialog{width:min(94%,670px);color:inherit;padding:24px;max-height:92dvh}
+dialog::backdrop{background:#10253eaa}
+dialog .bar{margin-top:0}
+label{display:block;font-weight:600;margin-top:14px;font-size:14px}
+label input,textarea{display:block;width:100%;margin-top:5px;font-weight:400;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+#error{color:#a03625}
+#preview{padding:20px;background:#faf8f2;border-radius:14px;margin:15px 0}
+.postText{white-space:pre-wrap;overflow-wrap:anywhere}
+.postImage{max-width:100%;max-height:240px;border-radius:12px;object-fit:contain}
+@media(max-width:800px){
+#workspace{display:block}aside{padding:14px}
+aside small{display:none}.brand,.back{display:inline-block}.back{position:absolute;right:10px;top:0;padding:18px 12px}
+nav{margin-top:14px;display:flex;overflow:auto}nav button{white-space:nowrap}
+.bar h2{flex-basis:100%}#search{flex:1;min-width:130px}
+.entry{padding:16px}.actions{gap:6px}button{padding:10px}
+}
+label select{display:block;width:100%;font-weight:400;margin-top:5px}
+.scheduled{background:#e3edf8;color:#214d78}
+.sermonMedia iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.sermonMedia{display:grid;justify-items:start;gap:12px;margin:12px 0;grid-template-columns:minmax(0,1fr)}
+.scriptureLinks a{display:block;padding:4px 0}
+#preview{overflow-wrap:anywhere}
+.devotionVerse{border-left:4px solid #b48a41;margin:18px 0;padding:12px 18px;font:22px/1.5 Georgia;background:white}
+.devotionVerse cite{display:block;margin-top:12px;font:600 15px "Segoe UI",sans-serif;color:#795623}

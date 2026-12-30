@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSCI · Church family</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#152b46;font:16px/1.55 "Segoe UI",sans-serif}
+header,main,nav,footer{width:min(94%,980px);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:20px 0}strong{letter-spacing:.12em;font-size:23px}button,input{font:inherit}button{background:#152b46;color:white;padding:10px 18px;border:0;border-radius:30px;cursor:pointer;font-weight:600}
+nav{justify-content:start;overflow:auto;border-bottom:1px solid #dedbd1;padding-bottom:14px;gap:3px}
+nav button{color:inherit;background:none;padding:9px 14px}nav [aria-pressed=true]{background:#e9dfc7}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 84% 42%,#96744a,transparent 28%),linear-gradient(115deg,#10253e,#304860);color:white;border-radius:22px;padding:clamp(24px,5vw,56px);margin:24px auto}
+.hero:after{content:"";position:absolute;width:14%;height:62%;right:9%;top:19%;background:#ffdf98;clip-path:polygon(46% 0,54% 0,54% 29%,88% 29%,88% 35%,54% 35%,54% 100%,46% 100%,46% 35%,12% 35%,12% 29%,46% 29%)}
+.hero>*{max-width:73%}h1,h2,h3{font:normal 36px/1.12 Georgia,serif;margin:14px 0}h1{font-size:clamp(32px,5vw,55px)}h3{font-size:26px}
+small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#795925}.hero small{color:#ffdf98}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:16px}
+article,dialog{background:white;padding:24px;border-radius:18px;border:1px solid #e6e2d9;color:inherit}
+article{display:flex;flex-direction:column;align-items:start}article button{margin-top:auto}article p{margin:0 0 20px}
+footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}dialog::backdrop{background:#0d233d99}input{width:100%;padding:10px;border:1px solid #888;border-radius:8px;margin:6px 0 16px}
+@media(max-width:520px){nav button{font-size:14px;padding:9px 8px}.hero:after{right:5%}header button{font-size:14px}}
+@media(max-width:700px){nav{position:fixed;bottom:0;left:0;width:100%;background:white;z-index:4;justify-content:space-evenly;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 20px #172b4912}nav button{padding:10px 4px;font-size:clamp(12px,3.6vw,16px)}footer{padding-bottom:100px}}</style></head>
+<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MSCI</strong> ↗</a><div class="row">
+<button hidden id="bell" aria-label="Notifications" title="Notifications">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"/></svg>
+<span hidden id="unread"></span></button>
+<button hidden id="myProfile">My Profile</button><button id="profile">Join MSCI</button></div></header>
+<div class="membership" hidden><span id="approval"></span><a hidden href="admin.html" id="administration">Administration →</a></div>
+<nav aria-label="Church community"></nav>
+<main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
+<section hidden id="daily"></section>
+<h2 id="heading"></h2>
+<section id="inbox" hidden aria-label="Notification centre">
+<div class="inboxBar">
+<button id="onlyUnread" aria-pressed="false">Unread only</button>
+<button id="markEverything">Mark all as read</button>
+<button id="preferences">Notification preferences</button>
+</div>
+<p id="inboxNote" role="status"></p>
+<div id="alertRows"></div>
+</section>
+<dialog id="alertSettings" aria-labelledby="preferencesTitle">
+<form id="alertForm">
+<small>MSCI · In-app alerts</small>
+<h3 id="preferencesTitle">Notification preferences</h3>
+<p>Choose what appears in your inbox. You can still find muted updates in their usual sections.</p>
+<div id="categories"></div>
+<label for="leadTime">Remind me before each event</label>
+<select id="leadTime"><option value="0">Off</option><option value="1">1 hour before</option><option value="24">24 hours before</option><option value="48">48 hours before</option></select>
+<p>Reminders appear while MSCI is open or when you return before the start time. They work independently of new event alerts.</p>
+<p role="status" id="preferenceNote"></p>
+<div class="row"><button type="button" id="dismissSettings">Cancel</button><button id="applySettings">Save preferences</button></div>
+</form></dialog>
+<div id="archiveTools" hidden>
+<input id="readingSearch" type="search" aria-label="Search past devotions" placeholder="Search past devotions or Scripture">
+<input id="readingDate" type="date" aria-label="Devotional date">
+<button id="clearReadings">Clear filters</button></div>
+<div id="newsTools" hidden>
+<input type="search" id="newsFind" placeholder="Search announcements" aria-label="Search announcements">
+<select id="newsCategory" aria-label="News category"><option value="">All categories</option></select>
+<p id="newsState" role="status"></p></div>
+<div id="eventTools" hidden>
+<select id="eventChoice" aria-label="Filter activities"><option>All upcoming</option><option>Services</option><option>Saved</option></select>
+<span>All times are shown in London time.</span>
+</div>
+<section hidden id="sermonTools" aria-label="Sermon library">
+<form id="sermonFilters">
+<label>Search sermons<input type="search" id="sermonFind" placeholder="Title, passage or notes"></label>
+<label>Preacher<select id="preacher"></select></label>
+<label>Series<select id="sermonSeries"></select></label>
+<label>Sermon date<input type="date" id="sermonDay"></label>
+<button type="button" id="clearSermons">Clear filters</button>
+</form>
+<p id="sermonCount" role="status"></p>
+</section>
+<div class="grid"></div></main>
+<style>
+[hidden]{display:none!important}
+#bell{position:relative;background:#efe7d4;color:#152b46;padding:10px;display:flex}
+#unread{position:absolute;right:-6px;top:-7px;min-width:22px;line-height:22px;background:#933e24;color:white;border-radius:16px;font-size:13px;padding:0 5px}
+.inboxBar,.alertItem{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.inboxBar button,#dismissSettings,.markOne{background:#efe7d4;color:#152b46}
+#onlyUnread[aria-pressed=true]{background:#152b46;color:white}
+#inbox button:disabled,#alertForm button:disabled{opacity:.55;cursor:default}
+#inboxNote,#alertForm p{font-size:14px;color:#475a6e}
+.alertItem{background:white;border:1px solid #dedbd1;border-left:5px solid #dedbd1;border-radius:14px;margin:12px 0;padding:16px}
+.alertItem.fresh{border-left-color:#ae7927;background:#fffdf7}
+.alertOpen{flex:1 1 270px;text-align:left;padding:0;background:none;color:inherit;border-radius:4px;overflow-wrap:anywhere}
+.alertOpen span,.alertOpen b{display:block}
+.alertOpen span{font-weight:400}
+.alertOpen b{font:24px/1.25 Georgia;margin:5px 0}
+.alertOpen:hover b{text-decoration:underline}
+#alertSettings{max-height:90dvh;overflow:auto}
+#categories{margin:16px 0}
+#categories label{display:flex;justify-content:space-between;border-bottom:1px solid #ede7da;padding:10px 0;cursor:pointer}
+#categories input{width:20px;height:20px;margin:0;accent-color:#152b46}
+#leadTime{display:block;width:100%;font:inherit;color:inherit;background:white;padding:10px;border-radius:10px;margin:6px 0}
+@media(max-width:520px){header{flex-wrap:wrap}header .row{gap:6px;margin-left:auto}.inboxBar button,#alertForm button{font-size:14px;padding:10px 12px}}
+#myProfile,#cancelEdit,#removePhoto{background:#efe7d4;color:#152b46}
+#member{width:min(94%,680px);max-height:92dvh;padding:clamp(16px,4vw,32px)}
+#member fieldset{border:none;margin:0;padding:0;min-width:0}
+.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+#member label{font-size:14px;font-weight:600;min-width:0}
+#member input{font-weight:400;font-size:16px;color:inherit;background:white;border-color:#b5bcc5;min-width:0}
+#member input:disabled,#member input:read-only:not([type=file]){opacity:1;background:#faf8f2;border-color:#ede8dc}
+#member .row{flex-wrap:wrap}
+#portrait{border-radius:50%;height:84px;width:84px;background:#152b46;color:#ffdf98;font:32px Georgia;display:grid;place-items:center;overflow:hidden;flex:none}
+#portrait img{width:100%;height:100%;object-fit:cover}
+#photoTools{flex:1;min-width:170px}
+#feedback{color:#734812;margin:10px 0;overflow-wrap:anywhere}
+#member button:disabled{opacity:.6}
+h1{overflow-wrap:anywhere}
+@media(max-width:540px){.details{grid-template-columns:1fr}header button{padding:9px 10px}strong{font-size:17px}}
+</style>
+<dialog id="member" aria-labelledby="profileTitle">
+<div class="row"><div><small>Private account</small><h2 id="profileTitle">My Profile</h2></div><button id="closeMember">Close</button></div>
+<form id="memberForm" method="post">
+<fieldset disabled id="fields">
+<div class="row" style="margin-bottom:18px">
+<div id="portrait"></div>
+<div id="photoTools" hidden>
+<label>Profile photo · JPEG, PNG or WebP up to 5 MB<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button type="button" id="removePhoto">Remove photo</button>
+</div></div>
+<div class="details">
+<label>Full name (required)<input name="full_name" autocomplete="name" required maxlength="80" pattern=".*\S.*"></label>
+<label>Account email<input id="accountEmail" type="email" readonly></label>
+<label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32"></label>
+<label>Date of birth<input name="birth_date" type="date"></label>
+<label>Church branch<input name="branch" maxlength="100"></label>
+<label>Department or ministry<input name="ministry" maxlength="100"></label>
+<label>Membership date<input name="membership_date" type="date"></label>
+</div>
+</fieldset>
+<p id="feedback" role="status"></p>
+<div class="row"><button type="button" id="editMember">Edit profile</button>
+<button type="button" hidden id="cancelEdit">Cancel</button><button hidden id="saveMember">Save changes</button></div>
+</form>
+</dialog>
+<p id="status" role="status"></p>
+<footer>MSCI · Sample programme</footer>
+<style>
+.membership{width:min(94%,980px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#695021}
+.membership a{font-weight:600;color:#152b46}
+#reader{max-height:85dvh;overflow-wrap:anywhere}
+#daily{margin:22px 0;padding:clamp(18px,4vw,32px);border-radius:18px;background:#f1e9d5;border-left:5px solid #a57c34;overflow-wrap:anywhere}
+#daily p,#reading .postText{line-height:1.75}
+#daily button{margin:8px 12px 0 0}
+#archiveTools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#archiveTools input{margin:0;flex:1 1 160px;min-width:0}
+#archiveTools input[type=search]{flex-grow:3}
+.devotionVerse{border-left:4px solid #b48a41;margin:18px 0;padding:14px 20px;font:clamp(19px,3vw,24px)/1.5 Georgia;background:#faf8f2}
+.devotionVerse cite{display:block;margin-top:12px;font:600 15px "Segoe UI",sans-serif;color:#795623}
+#reader:has(.devotionVerse){width:min(94%,680px)}
+#verse{white-space:pre-wrap;overflow-wrap:anywhere}
+.postImage{max-width:100%;max-height:220px;border-radius:12px;object-fit:contain}
+.postText,footer{white-space:pre-wrap}
+#newsTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
+#newsTools input,#newsTools select{font:inherit;padding:10px;border:1px solid #cac5ba;border-radius:10px;margin:0;background:white;color:inherit}
+#newsTools input{flex:1;min-width:180px}
+#newsState{margin:0}
+#newsState:empty{display:none}
+#eventTools,.eventActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 22px}
+#eventChoice{font:inherit;padding:10px;color:inherit;background:white;border:1px solid #cac5ba;border-radius:10px}
+.eventActions a{color:inherit;font-weight:600}
+.eventCard{border-top:4px solid #b48a41}
+.eventCard button+button{background:#eee6d8;color:#152b46;margin-top:10px}
+#sermonFilters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#sermonFilters label{font-weight:600;font-size:14px;flex:1 1 140px;min-width:0}
+#sermonFilters label:first-child{flex-basis:225px}
+#sermonFilters select,#sermonFilters input{display:block;margin:5px 0 0;width:100%;min-width:0;height:46px;background:white;padding:8px;border:1px solid #cac5ba;border-radius:10px;color:inherit;font:400 16px "Segoe UI",sans-serif}
+#sermonCount{color:#516478}
+.sermonCard{border-top:4px solid #ae8848}
+.latestSermon{grid-column:1/-1;background:#142d49;color:white}
+.latestSermon small{color:#ffdf98}
+.latestSermon button{background:#ffdf98;color:#142d49}
+.sermonCard .passages{font-weight:600}
+#reader:has(.sermonMedia){width:min(94%,780px)}
+.sermonMedia iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#10253e}
+.sermonMedia{display:grid;justify-items:start;gap:12px;margin-bottom:12px}
+.scriptureLinks{padding:16px;background:#f7f3e9;border-radius:12px}
+.scriptureLinks h4{margin:0 0 6px}
+.scriptureLinks a{display:block;width:fit-content;padding:4px 0}
+#reading a{color:#154875}
+#reading h4{font-size:18px;margin-bottom:8px}
+#reading strong{font:600 16px/1.5 "Segoe UI",sans-serif;letter-spacing:0}
+.featuredNews{border-top:4px solid #b48a41}
+.grid article img{width:100%;margin-bottom:14px}
+article,footer{overflow-wrap:anywhere}
+header img{height:44px;max-width:100px;vertical-align:middle;object-fit:contain}
+nav{justify-content:flex-start}
+@media(max-width:700px){nav{flex-wrap:wrap;gap:1px;justify-content:center}footer{padding-bottom:145px}}
+</style>
+<dialog id="reader"><form method="dialog"><button>Close</button></form><div id="reading"></div></dialog>
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="accounts.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const verses=[
+['The Lord is my shepherd; I shall not want.','Psalm 23:1'],
+['For we walk by faith, not by sight.','2 Corinthians 5:7'],
+['We love him, because he first loved us.','1 John 4:19'],
+['Let all your things be done with charity.','1 Corinthians 16:14'],
+['What time I am afraid, I will trust in thee.','Psalm 56:3'],
+['Rejoice evermore.','1 Thessalonians 5:16'],
+['Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8']];
+const samples=[];
+let entries=samples,state={name:'',saved:[]},tab='Home';
+function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
+function openSection(label){tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}
+for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>openSection(label)));
+$('nav').lastChild.hidden=true;
+const requested=location.hash.slice(1);
+if(['News','Activities','Sermons','Devotions'].includes(requested))tab=requested;
+let memberAccess=false,readingDay='';
+const readingSearch=$('#readingSearch'),readingDate=$('#readingDate');
+readingSearch.oninput=readingDate.oninput=render;
+$('#clearReadings').onclick=()=>{readingSearch.value=readingDate.value='';render()};
+function renderDevotions(){
+ const day=readingDay||MSCI.localTime(new Date()).slice(0,10);
+ const readings=memberAccess?entries.filter(r=>r[0]==='Devotions').map(r=>r[4])
+   .sort((a,b)=>b.details.date.localeCompare(a.details.date)||b.changed.localeCompare(a.changed)):[];
+ const today=readings.find(c=>c.details.date===day);
+ const fallback=verses[new Date(day+'T12:00Z').getUTCDay()];
+ $('#verse').textContent=today?.details.verse||fallback[0];
+ $('#reference').textContent=today?.details.reference||fallback[1]+' · KJV';
+ const daily=$('#daily'),archive=tab==='Devotions';
+ daily.replaceChildren();
+ daily.hidden=!memberAccess||(!archive&&!(today&&tab==='Home'));
+ $('#archiveTools').hidden=!archive||!memberAccess;
+ if(!daily.hidden){
+   daily.append(MSCI.node('small','Today’s devotion'));
+   if(today){
+     daily.append(MSCI.node('h2',today.details.title),MSCI.node('p',MSCI.summary(today)),
+       button('Read today’s devotion →',()=>openReading(today)));
+   }else daily.append(MSCI.node('p','No reading has been published for today yet.'));
+   if(!archive)daily.append(button('Past devotions',()=>openSection('Devotions')));
+ }
+ if(!archive)return;
+ $('#heading').textContent=memberAccess?'Devotional archive':'Daily devotions';
+ const grid=$('.grid');
+ if(!memberAccess){
+   grid.textContent='Daily readings are available to approved MSCI members.';
+   if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
+   return;
+ }
+ const past=readings.filter(c=>c.details.date<day);
+ const term=readingSearch.value.trim().toLowerCase();
+ for(const item of past){
+   const d=item.details;
+   if(readingDate.value&&readingDate.value!==d.date)continue;
+   if(![d.title,d.reference,d.verse,d.body,d.prayer].join(' ').toLowerCase().includes(term))continue;
+   const card=MSCI.node('article');
+   card.append(MSCI.node('small',MSCI.summary(item)),MSCI.node('h3',d.title),
+     MSCI.node('p',d.body.length>130?d.body.slice(0,127)+'…':d.body),
+     button('Read devotion →',()=>openReading(item)));
+   grid.append(card);
+ }
+ if(!grid.children.length)grid.textContent=past.length?'No matching readings. Try clearing the filters.':'Past readings will appear here automatically.';
+}
+function openReading(item){
+ MSCI.show($('#reading'),item);
+ $('#reader').showModal();
+ $('#reader').scrollTop=0;
+}
+const sermonFilters=$('#sermonFilters');
+sermonFilters.onsubmit=e=>e.preventDefault();
+sermonFilters.oninput=render;
+$('#clearSermons').onclick=()=>{sermonFilters.reset();render()};
+$('#reader').addEventListener('close',()=>$('#reading').replaceChildren());
+function sermonRows(rows){
+ const sermons=rows.filter(r=>r[0]==='Sermons').sort((a,b)=>String(b[4].details.date).localeCompare(String(a[4].details.date)));
+ if(tab==='Home')return [...sermons.slice(0,1),...rows.filter(r=>r[0]!=='Sermons')];
+ for(const [id,key,label] of [['preacher','speaker','All preachers'],['sermonSeries','series','All series']]){
+   const select=$('#'+id),choice=select.value;
+   const values=[...new Set(sermons.map(r=>r[4].details[key]).filter(Boolean))].sort();
+   select.replaceChildren(new Option(label,''),...values.map(v=>new Option(v,v)));
+   if(values.includes(choice))select.value=choice;
+ }
+ const query=$('#sermonFind').value.trim().toLowerCase();
+ const results=sermons.filter(row=>{
+   const d=row[4].details;
+   return (!$('#preacher').value||d.speaker===$('#preacher').value)
+    &&(!$('#sermonSeries').value||d.series===$('#sermonSeries').value)
+    &&(!$('#sermonDay').value||d.date===$('#sermonDay').value)
+    &&[d.title,d.reference,d.body,d.notes,d.speaker,d.series].join(' ').toLowerCase().includes(query);
+ });
+ $('#sermonCount').textContent=results.length+' of '+sermons.length+' sermons';
+ return results;
+}
+const eventChoice=$('#eventChoice');
+eventChoice.onchange=render;
+function savedKey(item){return item.index?item.id+':'+item.index:item.id}
+const newsFind=$('#newsFind'),newsCategory=$('#newsCategory');
+newsFind.oninput=newsCategory.onchange=render;
+function render(){
+$('h1').textContent='Welcome, '+(state.name||'church family');
+$('#profile').textContent=state.name?'Log out':'Join MSCI';
+$('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab==='News'?'News & announcements':tab;
+$('#newsTools').hidden=tab!=='News';
+$('#eventTools').hidden=tab!=='Activities';
+$('#sermonTools').hidden=tab!=='Sermons'||!memberAccess;
+if(tab==='Sermons')$('#heading').textContent='Sermon library';
+if(tab==='Activities')$('#heading').textContent='Services & events';
+for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
+const grid=$('.grid');grid.replaceChildren();
+renderDevotions();
+$('#inbox').hidden=tab!=='Notifications'||!memberAccess;
+if(tab==='Notifications'){if(memberAccess)inboxUI.paint();return}
+if(tab==='Devotions')return;
+let rows=entries.filter(row=>row[0]!=='Activities'&&row[0]!=='Devotions');
+if(tab==='Sermons'&&!memberAccess){
+ grid.textContent='Sermons are available to approved MSCI members.';
+ if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
+ return;
+}
+if(tab==='Sermons'||tab==='Home')rows=sermonRows(rows);
+if(tab==='Home'||tab==='Activities'){
+ const dates=MSCI.upcoming(entries.filter(row=>row[0]==='Activities').map(row=>row[4]))
+ .filter(c=>tab==='Home'||eventChoice.value==='All upcoming'||(eventChoice.value==='Services'?c.details.eventType==='Service':state.saved.includes(savedKey(c))))
+ .map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]);
+ if(tab==='Activities')rows=dates;
+ else rows.splice(Math.min(1,rows.length),0,...dates.slice(0,2));
+}
+rows.forEach(([type,title,summary,body,item],i)=>{
+if(tab==='Home'?i>=(entries===samples?4:8):type!==tab)return;
+const card=document.createElement('article');
+if(type==='News'){
+ const category=item.details.category||'General';
+ if(tab==='News'&&((newsCategory.value&&category!==newsCategory.value)||!(title+' '+body+' '+category).toLowerCase().includes(newsFind.value.trim().toLowerCase())))return;
+ if(MSCI.featured(item))card.className='featuredNews';
+}
+for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
+if(item && MSCI.link(item.details.image)){
+ const cover=MSCI.image(item.details.image,title);
+ cover.onerror=()=>cover.remove();card.prepend(cover);
+}
+if(type==='Sermons'){
+ const d=item.details;
+ card.className=tab==='Home'?'sermonCard latestSermon':'sermonCard';
+ card.querySelector('small').textContent=tab==='Home'?'Latest sermon':MSCI.videoId(d.video)?'Video sermon':'Sermon';
+ if(d.reference)card.append(MSCI.node('p',d.reference,'passages'));
+ if(d.body)card.append(MSCI.node('p',d.body.length>150?d.body.slice(0,147)+'…':d.body));
+}
+if(type==='News')card.querySelector('small').textContent=MSCI.newsLabel(item);
+if(type==='Activities'){
+ card.className='eventCard';
+ card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
+}
+if(body||item)card.append(button(type==='Activities'?'View details →':type==='Sermons'?'Open sermon →':'Read more →',()=>{
+ const reader=$('#reader');
+ if(item)MSCI.show($('#reading'),item);
+ else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
+ reader.showModal()
+}));
+if(type==='Activities'){
+ const key=savedKey(item);
+ card.append(button(state.saved.includes(key)?'Saved ✓ · Remove':'Save activity',()=>toggleActivity(key)));
+}
+grid.append(card);
+});
+if(tab==='Sermons'&&!grid.children.length){
+ grid.textContent=entries.some(r=>r[0]==='Sermons')?'No matching sermons. Try clearing the filters.':'No sermons have been published yet.';
+ return;
+}
+if(!grid.children.length)grid.textContent=tab==='Activities'?(eventChoice.value==='Saved'?'No saved upcoming events.':'No upcoming dates to show.'):tab==='News'?(newsFind.value||newsCategory.value?'No matching announcements.':'No announcements available yet.'):'Nothing published here yet.';
+}
+</script>
+<script src="content.js"></script><script src="members.js"></script><script src="feed.js"></script></body></html>

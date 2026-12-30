@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSCI | Mustard Seed Chapel International</title>
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<header class="wrap">
+<a class="logo" href="index.html" aria-label="MSCI home"><svg viewBox="0 0 48 48" width="45" fill="none" stroke="currentColor" stroke-width="3"><path d="M24 3v29M15 13h18" stroke="#b48a41"/><path d="M3 24q12 0 21 12 9-12 21-12M3 32q12 0 21 10 9-10 21-10"/></svg>MSCI</a>
+<nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="community.html#News">News</a><a href="community.html#Activities">Events</a><a href="community.html#Sermons">Sermons</a><a href="community.html#Devotions">Devotions</a></nav>
+<div class="actions"><button id="login">Log in</button><button class="pill" id="join">Join MSCI</button></div>
+</header>
+<main>
+<section class="hero">
+<div class="wrap">
+<div class="eyebrow">Welcome to MSCI</div>
+<h1>Stay connected.<br>Grow in faith.<br><em>Worship together.</em></h1>
+<p>Find this week’s gatherings, read a daily devotion and catch up on messages from our church family.</p>
+<a class="pill gold" href="community.html">Explore MSCI <span>→</span></a>
+<a class="link" href="community.html#Sermons">Read sermons ↗</a>
+</div>
+</section>
+<section class="verse wrap">
+<div class="eyebrow">Verse of the day</div>
+<div><blockquote id="verse"></blockquote><cite id="reference"></cite></div>
+<a class="link" href="community.html#Devotions">Daily devotion →</a>
+</section>
+<section class="week wrap">
+<div class="title"><h2>News &amp; announcements</h2><a class="link" href="community.html#News">All news →</a></div>
+<div class="cards" id="newsCards"></div>
+<p id="newsNote" role="status">Loading announcements…</p>
+</section>
+<section class="week wrap" id="eventsWeek" hidden>
+<div class="title"><h2>Upcoming services &amp; events</h2><a class="link" href="community.html#Activities">All events →</a></div>
+<div class="cards" id="eventCards"></div>
+</section>
+</main>
+<footer class="wrap">Mustard Seed Chapel International</footer>
+<dialog aria-labelledby="title">
+<button class="close" aria-label="Close">×</button>
+<small>MSCI member account</small>
+<h2 id="title"></h2><p id="notice" role="status"></p>
+<form method="post">
+<label id="nameRow">Full name<input id="fullName" required maxlength="80" pattern=".*\S.*" autocomplete="name"></label>
+<label id="emailRow">Email address<input type="email" id="email" required autocomplete="email"></label>
+<label id="passwordRow">Password<input type="password" id="password" required autocomplete="current-password"></label>
+<button class="pill" id="submitAccount" disabled>Continue</button>
+</form>
+<button id="forgot">Forgot password?</button>
+<button id="switchMode"></button>
+</dialog>
+<dialog id="story" aria-label="Church announcement"><button type="button" id="closeStory">Close ×</button><div id="storyBody"></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const verses=[
+['The Lord is my shepherd; I shall not want.','Psalm 23:1'],
+['For we walk by faith, not by sight.','2 Corinthians 5:7'],
+['We love him, because he first loved us.','1 John 4:19'],
+['Let all your things be done with charity.','1 Corinthians 16:14'],
+['What time I am afraid, I will trust in thee.','Psalm 56:3'],
+['Rejoice evermore.','1 Thessalonians 5:16'],
+['Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8']];
+const [verse,ref]=verses[new Date().getDay()];
+$('#verse').textContent=verse;$('#reference').textContent=ref+' · KJV';
+
+</script>
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="accounts.js"></script>
+<script src="content.js"></script>
+<script src="welcome.js"></script>
+</body></html>

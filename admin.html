@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration · MSCI</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<section id="gate"><small>MSCI · Administration</small><h1 id="access">Checking access…</h1>
+<a href="community.html">Return to community</a> &nbsp; <a href="index.html?account=login">Log in</a></section>
+<div id="workspace" hidden>
+<aside><a class="brand" href="community.html"><span>✝</span> MSCI</a>
+<small>Administration</small><nav aria-label="Administration"></nav>
+<a class="back" href="community.html">← Community</a></aside>
+<main>
+<header><div><small id="today"></small><h1 id="heading"></h1></div>
+<div class="actions"><button id="refresh">Refresh</button><button class="primary" id="create"></button></div></header>
+<p role="status" id="notice"></p>
+<div id="stats"></div>
+<div class="bar"><h2 id="section"></h2><input id="search" type="search" aria-label="Search"><select id="filter" aria-label="Filter"></select></div>
+<div id="list"></div>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="post">
+<div class="bar"><h2 id="editTitle"></h2><button type="button" id="close">Close</button></div>
+<div id="inputs"></div>
+<div id="preview" hidden></div>
+<p role="alert" id="error"></p>
+<div class="actions"><button id="draft" value="draft">Save draft</button><button type="button" id="review">Preview</button><button class="primary" id="publish" value="published">Publish</button></div>
+</form></dialog>
+<script src="supabase.min.js"></script><script src="supabase-config.js"></script>
+<script src="accounts.js"></script><script src="content.js"></script><script src="admin.js"></script>
+</body></html>
