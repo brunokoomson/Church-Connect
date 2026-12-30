@@ -27,6 +27,12 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Member roles and sharing
+
+Administrators can select Members, find a verified account, approve it if necessary, then select Make admin. Confirm the account before granting access. The member can refresh the community page to see Administration. Change to member removes administrator privileges. Administrators cannot change their own role.
+
+Share is available on event, sermon and devotional cards and in the reader. Public event shares include the title, date and venue. Links for restricted content include a generic invitation and require an approved account to read the post. Shared links open the hosted app, including when copied from the local preview. The production address is set in content.js. Run node test-sharing.mjs to verify link and privacy behaviour.
+
 ## Admin images
 
 In Administration → Settings → Edit settings, the church logo appears for approved members. The header background appears on both the public homepage and the community banner. Choose a wide photo and keep its focal point near the centre. Clear image and save to restore the original background.

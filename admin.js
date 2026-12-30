@@ -77,13 +77,15 @@ function row(title,sub,status,actions=[]){
 function person(m){
   const buttons=[];
   if(m.id!==uid && m.verified){
-    const ops=m.role==='admin'?['Demote']:m.status==='approved'?['Suspend','Promote']:['Approve'];
-    for (const op of ops) buttons.push(action(op,()=>{
-      const note={Promote:'They will have full administration rights.',Demote:'They will lose administration rights.',Suspend:'They will lose access to member content.',Approve:'They will gain access to member content.'};
-      if(confirm(op+' '+m.email+'? '+note[op])) change('mcci_manage',{person:m.id,operation:op},'Membership updated.');
-    },op==='Approve'?'primary':''));
+    const ops=m.role==='admin'?['Demote']:m.status==='approved'?['Promote','Suspend']:['Approve'];
+    const verbs={Promote:'Make admin',Demote:'Change to member',Suspend:'Suspend',Approve:'Approve'};
+    for (const op of ops) buttons.push(action(verbs[op],()=>{
+      const note={Promote:'They will be able to publish, edit church settings, manage members and appoint other admins.',Demote:'They will keep member access and lose all administrator permissions.',Suspend:'They will lose access to member content.',Approve:'They will gain access to member content.'};
+      const result={Promote:'Administrator access granted. Refresh the community page to see Administration.',Demote:'Role changed to member. Administrator access removed.',Approve:'Member approved. You can now select Make admin.'};
+      if(confirm(verbs[op]+' — '+m.email+'?\n\n'+note[op])) change('mcci_manage',{person:m.id,operation:op},result[op]||'Membership updated.');
+    },op==='Approve'||op==='Promote'?'primary':''));
   }
-  row((m.name||'Member')+(m.id===uid?' (you)':''),[m.email,m.role,m.verified?'Joined '+new Date(m.joined).toLocaleDateString():'Awaiting email verification'].join(' · '),m.status,buttons);
+  row((m.name||'Member')+(m.id===uid?' (you)':''),[m.email,m.role==='admin'?'Administrator':'Member',m.verified?'Joined '+new Date(m.joined).toLocaleDateString():'Awaiting email verification'].join(' · '),m.status,buttons);
 }
 function write(item,stage){
   return change('mcci_write',{item_id:item.id||null,category:item.kind,publication:stage,payload:item.details,previous:item.changed||null},'Saved · '+stageOf({...item,stage}));

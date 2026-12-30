@@ -71,7 +71,8 @@ function updateHeader(session) {
   $('#login').textContent = member ? 'Log out' : 'Log in';
   $('#join').textContent = member ? 'My dashboard' : 'Join MSCI';
 }
-function dashboard() { location.assign('community.html'); }
+const shareTarget=MSCI.shareKey(location.search);
+function dashboard() { location.assign('community.html'+(shareTarget?'?share='+shareTarget:'')); }
 $('#join').onclick = () => member ? dashboard() : show('join');
 $('#login').onclick = async () => {
   if (!member) return show('login');
