@@ -136,14 +136,14 @@ function draw(){
     }
   }else if(current==='Settings'){
     const item=items.find(c=>c.kind==='Settings');
-    row(item?.details.title||'MSCI',item?.details.contact||'Set the church logo, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
+    row(item?.details.title||'MSCI','Manage the logo, header background, welcome message and contact information.',null,[action('Edit settings',()=>compose('Settings',item))]);
   }else items.filter(c=>c.kind===current&&(filter.value==='All'||stageOf(c)===filter.value)&&matches(Object.values(c.details).join(' '))).forEach(contentRow);
   if(!list.children.length)row(overview?'No pending applications':'No entries found',overview?'New registrations will appear here.':'');
 }
 const schemas={
  News:['category','body','image','audience','featured','publishAt'],Notifications:['body'],Activities:['eventType','date','end','weeks','venue','address','body','image','audience'],
  Sermons:['speaker','date','series','video','image','reference','body','notes'],
- Devotions:['date','releaseTime','reference','verse','body','prayer'],Settings:['image','contact','body']
+  Devotions:['date','releaseTime','reference','verse','body','prayer'],Settings:['image','background','contact','body']
 };
 const captions={title:'Title',body:'Description',speaker:'Speaker',venue:'Venue',date:'Date',reference:'Bible reference',series:'Series (optional)',video:'YouTube link (optional)',image:'Thumbnail URL (optional)',verse:'Bible verse',prayer:'Prayer',contact:'Contact information'};
 const newsOptions={
@@ -152,11 +152,86 @@ const newsOptions={
   audience:['members','public'],featured:['no','yes']
 };
 Object.assign(captions,{category:'Category',audience:'Who can read this?',featured:'Feature at the top of News',publishAt:'Publication time in London (leave blank for immediate release)'});
+async function optimisePhoto(file,logo){
+  if(file.size>25*1024*1024)throw Error('Choose a photo smaller than 25 MB.');
+  const img=new Image(),src=URL.createObjectURL(file);
+  try{
+    img.src=src;
+    await img.decode();
+    const canvas=document.createElement('canvas');
+    let scale=Math.min(1,(logo?640:1920)/Math.max(img.naturalWidth,img.naturalHeight));
+    for(let n=0;n<5;n++){
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const result=canvas.toDataURL('image/webp',0.86);
+      if(result.startsWith('data:image/')&&result.length<=1400000)return result;
+      scale*=0.75;
+    }
+    throw Error();
+  }catch{throw Error('Unable to read this image. Try a JPEG, PNG or WebP file.')}
+  finally{URL.revokeObjectURL(src)}
+}
+let photos=[];
+function photoField(kind,key,value){
+  const background=key==='background',logo=kind==='Settings'&&!background;
+  const title=background?'Header background':logo?'Church logo':kind==='Sermons'?'Sermon thumbnail':kind==='Activities'?'Event image':'Announcement image';
+  const box=node('fieldset',null,'photoField'),file=node('input'),url=node('input');
+  const hint=node('p'),sample=node('div',null,'photoSample'),status=node('p');
+  const controls=node('div',null,'actions');
+  status.setAttribute('role','status');
+  hint.textContent=background?'Public homepage and community banner. Choose a wide photo with the subject near the centre. Clear to restore the default.':'Optional · JPEG, PNG or WebP. Photos are resized before saving.';
+  file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.hidden=true;
+  file.setAttribute('aria-label',title+' file');
+  url.type='url';url.placeholder='https://…';url.maxLength=2000;url.hidden=true;
+  url.setAttribute('aria-label',title+' URL');
+  const state={key,value,pending:false,error:''};
+  photos.push(state);
+  let generation=0;
+  function update(next){
+    generation++;state.pending=false;state.error='';state.value=next;
+    status.textContent='';sample.replaceChildren();clear.hidden=!next;
+    $('#preview').hidden=true;
+    if(!next)return;
+    if(!MSCI.hasImage(next)){status.textContent=state.error='Enter an HTTPS image URL.';return}
+    const img=MSCI.image(next,title+' preview');
+    img.onerror=()=>{status.textContent='Preview unavailable. Check the image link.'};
+    if(background)img.className='bannerSample';
+    sample.append(img);
+  }
+  const choose=action('Choose from device',()=>file.click());
+  const paste=action('Use image URL',()=>{url.hidden=false;url.focus()});
+  const clear=action('Clear image',()=>{url.value='';url.hidden=true;update('')});
+  file.onchange=async()=>{
+    const selected=file.files[0];if(!selected)return;
+    file.value='';
+    const ticket=++generation;
+    state.pending=true;status.textContent='Preparing photo…';
+    try{
+      const result=await optimisePhoto(selected,logo);
+      if(ticket!==generation||!box.isConnected)return;
+      url.hidden=true;url.value='';update(result);
+      status.textContent='Ready to save · '+Math.ceil(result.length*0.75/1024)+' KB';
+    }catch(e){if(ticket===generation){state.pending=false;status.textContent=e.message+' Previous selection retained.'}}
+  };
+  url.oninput=()=>{
+    const text=url.value.trim();
+    update(text);
+    if(text&&!MSCI.link(text)){sample.replaceChildren();status.textContent=state.error='Enter an HTTPS image URL.'}
+  };
+  if(MSCI.link(value)){url.value=value;url.hidden=false}
+  controls.append(choose,paste,clear);
+  box.append(node('legend',title),hint,controls,file,url,sample,status);
+  $('#inputs').append(box);update(value);
+}
 function compose(kind,item){
+  photos=[];
   editing=item||{kind};$('#editTitle').textContent=titleOf(kind);
   $('#inputs').replaceChildren();$('#error').textContent='';$('#preview').hidden=true;
   $('#draft').hidden=kind==='Settings';$('#publish').textContent=kind==='Settings'?'Save settings':'Publish';
   for(const key of ['title',...schemas[kind]]){
+    if(key==='image'||key==='background'){photoField(kind,key,item?.details[key]||'');continue}
     if(key==='weeks' && !(+item?.details.weeks>1))continue;
     const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{body:'Brief event description',eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
     if(kind==='Devotions')label.textContent=({date:'Devotional date',releaseTime:'Release time · London',verse:'Scripture text',reference:'Bible reference and translation',body:'Reflection',prayer:'Closing prayer'})[key]||captions[key];
@@ -175,6 +250,10 @@ function compose(kind,item){
     if(['image','video'].includes(key))input.type='url';
     if(key==='publishAt'){input.type='datetime-local';input.required=false}
     let value=item?.details[key]||'';
+    if(kind==='Settings'){
+      if(key==='title')value=value||'MSCI';
+      else{input.required=false;label.textContent+=' (optional)'}
+    }
     if(kind==='Devotions'){
       if(key==='date'&&!value)value=MSCI.localTime(new Date()).slice(0,10);
       if(key==='releaseTime'){input.type='time';value=item?.details.publishAt?.slice(11)||'00:00'}
@@ -222,9 +301,13 @@ function collect(stage){
     MSCI.occurrences({details:d});
     if(stage==='published'&&d.audience==='public'&&!eventsReady)throw Error('Run MSCI-events.sql in Supabase and refresh before publishing publicly.');
   }
-  if(d.image&&!MSCI.link(d.image))throw Error('Use an HTTPS image URL.');
+  for(const photo of photos){
+    if(photo.pending)throw Error('Wait for the photo to finish preparing.');
+    if(photo.error)throw Error(photo.error);
+    d[photo.key]=photo.value;
+  }
   if(d.video&&!MSCI.videoId(d.video))throw Error('Paste an HTTPS YouTube video or live recording link, rather than a channel or playlist.');
-  if(editing.kind==='Sermons'&&JSON.stringify(d).length>48000)throw Error('Shorten the sermon notes or description before saving.');
+  if(editing.kind==='Sermons'&&JSON.stringify({...d,image:''}).length>48000)throw Error('Shorten the sermon notes or description before saving.');
   return {...editing,details:d};
 }
 $('#review').onclick=()=>{
@@ -253,7 +336,7 @@ $('#post').onsubmit=event=>{
     const item=collect(stage);
     const audience=item.details.audience==='public'?'everyone, including visitors':'approved members';
     const when=item.details.publishAt>MSCI.localTime(new Date())?' on '+item.details.publishAt.replace('T',' ')+' London time':' now';
-    if(stage==='published'&&!confirm('Publish to '+audience+when+'?'))return;
+    if(stage==='published'&&!confirm(item.kind==='Settings'?'Save church settings? The header background is visible to everyone.':'Publish to '+audience+when+'?'))return;
     if(stage==='draft'&&editing.stage==='published'&&!confirm('Move this published item back to drafts?'))return;
     write(item,stage);
   }catch(e){$('#error').textContent=e.message}

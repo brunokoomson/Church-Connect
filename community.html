@@ -345,7 +345,7 @@ if(type==='News'){
  if(MSCI.featured(item))card.className='featuredNews';
 }
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
-if(item && MSCI.link(item.details.image)){
+if(item && MSCI.hasImage(item.details.image)){
  const cover=MSCI.image(item.details.image,title);
  cover.onerror=()=>cover.remove();card.prepend(cover);
 }

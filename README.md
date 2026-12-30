@@ -27,6 +27,12 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Admin images
+
+In Administration → Settings → Edit settings, the church logo appears for approved members. The header background appears on both the public homepage and the community banner. Choose a wide photo and keep its focal point near the centre. Clear image and save to restore the original background.
+
+Announcements, events and sermons also support Choose from device and Use image URL. The browser resizes uploads before saving. HTTPS links must point directly to a usable image. Uploaded images follow the visibility of the saved post. The MSCI-images.sql migration runs after the news and administration setup. It stores uploads separately from the feed and removes replaced files in the same transaction as the post update.
+
 ## Installed app
 
 Open https://brunokoomson.github.io/MSCI-App/ while connected. Use Install MSCI in Android Chrome, or Share → Add to Home Screen in iPhone Safari. Launch the icon online once and allow the homepage to finish loading. After the service worker installs, offline navigation shows a reflection and up to three public announcements and three upcoming events from the last successful homepage refresh. Saved updates are displayed for up to seven days. Member content and account actions require a connection.

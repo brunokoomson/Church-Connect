@@ -5,6 +5,7 @@ const modal = $('dialog');
   let previous, request=0;
   $('#closeStory').onclick=()=>dialog.close();
   async function refresh(){
+    MSCI.header();
     const ticket=++request;
     const [{data,error},events]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
     if(ticket!==request)return;
@@ -27,7 +28,7 @@ const modal = $('dialog');
     for(const item of [...items,...dates]){
       const event=item.kind==='Activities';
       const card=MSCI.node('article'),d=item.details;
-      if(MSCI.link(d.image))card.append(MSCI.image(d.image,d.title));
+      if(MSCI.hasImage(d.image))card.append(MSCI.image(d.image,d.title));
       const read=MSCI.node('button',event?'View details →':'Read announcement →','link');
       read.onclick=()=>{dialog.setAttribute('aria-label',event?'Event details':'Church announcement');MSCI.show($('#storyBody'),item);dialog.showModal()};
       card.append(MSCI.node('small',event?d.eventType||'Event':MSCI.newsLabel(item)),MSCI.node('h3',d.title),MSCI.node('p',MSCI.summary(item)),read);
