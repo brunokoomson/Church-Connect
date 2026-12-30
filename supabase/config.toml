@@ -1,0 +1,3 @@
+[functions.msci-push]
+# Each invocation is authenticated by a private random scheduler credential.
+verify_jwt = false

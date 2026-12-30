@@ -173,4 +173,6 @@ await as(c)
 assert.deepEqual((await inbox(c)).read,[])
 await assert.rejects(inbox(a,[id]),{code:'42501'})
 console.log('PASS: private inbox, validation, duplicate reads, preference sync and suspended accounts')
+import {testPush} from './test-push.mjs'
+await testPush({sql,get,as,a,b,c,assert,file})
 await db.close()

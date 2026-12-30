@@ -27,6 +27,20 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Installed app
+
+Open https://brunokoomson.github.io/MSCI-App/ while connected. Use Install MSCI in Android Chrome, or Share → Add to Home Screen in iPhone Safari. Launch the icon online once and allow the homepage to finish loading. After the service worker installs, offline navigation shows a reflection and up to three public announcements and three upcoming events from the last successful homepage refresh. Saved updates are displayed for up to seven days. Member content and account actions require a connection.
+
+The GitHub Pages source is the gh-pages branch. Publish only the website assets, including the manifest, three PNGs, offline.html, pwa.js and sw.js. Increment the cache version in sw.js for changed offline files. Run make-icons.ps1 to regenerate the cross and open-book icons.
+
+### Push delivery
+
+The existing MSCI project already has the msci-push Edge Function and MSCI-push.sql installed. Keep legacy JWT verification off for this function only. The scheduler sends its own credential, validated in the private dispatch routine. Never copy signing keys, scheduler credentials or a service key into the website. The scheduler URL in the SQL is project specific. Pause dispatch with the Supabase Cron job named msci-push.
+
+Approved members opt in separately on each device via Notifications → Push notifications on this device → Enable push. Request a test and lock the phone. The cron job checks every minute. It uses the saved categories and London service schedule, skips read alerts and limits retries. No past posts are sent at enrolment. A test goes only to its requesting device. Signing out unsubscribes the browser. To remove the server registration immediately, turn off push before signing out.
+
+Run node test-pwa.mjs and node test-notifications.mjs. The PostgreSQL tests in test-admin.mjs include test-push.mjs. Run deno run --allow-env test-sender.mjs to exercise the encrypted sender with simulated endpoints.
+
 ## Notifications
 
 Run MSCI-notifications.sql once in a new Supabase SQL Editor query after the administration setup. Refresh community.html#Notifications. Until then, each member's preferences and read status stay in the current browser. The first sync imports local reads and preserves existing cloud preferences.

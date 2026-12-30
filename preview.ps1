@@ -30,8 +30,8 @@ try {
    $file = ($reader.ReadLine().Split(' ')[1] -split '\?')[0].TrimStart('/')
    while ($reader.ReadLine()) {}
    if (!$file) { $file = 'index.html' }
-   if ($file -notin @('index.html','community.html','accounts.js','members.js','welcome.js','welcome.css','supabase-config.js','supabase.min.js','sunrise.svg','admin.html','admin.js','admin.css','content.js','feed.js')) { continue }
-   $mime = @{'.html'='text/html';'.css'='text/css';'.js'='application/javascript';'.svg'='image/svg+xml'}[[IO.Path]::GetExtension($file)]
+   if ($file -notin @('index.html','community.html','accounts.js','members.js','welcome.js','welcome.css','supabase-config.js','supabase.min.js','sunrise.svg','admin.html','admin.js','admin.css','content.js','feed.js','manifest.webmanifest','pwa.js','sw.js','offline.html','msci-180.png','msci-192.png','msci-512.png')) { continue }
+   $mime = @{'.html'='text/html';'.css'='text/css';'.js'='application/javascript';'.svg'='image/svg+xml';'.webmanifest'='application/manifest+json';'.png'='image/png'}[[IO.Path]::GetExtension($file)]
    $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $file))
    $head = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: $mime; charset=utf-8`r`nContent-Length: $($bytes.Length)`r`nConnection: close`r`n`r`n")
    $stream.Write($head,0,$head.Length)

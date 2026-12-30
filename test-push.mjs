@@ -1,0 +1,36 @@
+// Runs inside test-admin before database teardown.
+export async function testPush({sql,get,as,a,b,c,assert,file}){
+ await sql("reset role; create role service_role")
+ await sql(file('MSCI-push.sql').split('-- Scheduler')[0]+'commit;')
+ const dispatch=(args='')=>get("msci_dispatch((select token from mcci_private.push_config)"+args+")")
+ await assert.rejects(get("msci_dispatch('bad')"),{code:'42501'})
+ await dispatch(`,'{"publicKey":"test"}'`)
+ const sub=JSON.stringify({endpoint:'https://fcm.googleapis.com/fcm/send/example',keys:{auth:'a'.repeat(22),p256dh:'p'.repeat(87)}})
+ const device=(op,data=sub)=>get("msci_device('"+op+"','"+data+"')")
+ await as(b);await assert.rejects(device('enable'),{code:'42501'})
+ await as(a)
+ await assert.rejects(get("msci_dispatch('bad')"),{code:'42501'})
+ await assert.rejects(device('enable',sub.replace('fcm.googleapis.com','example.org')))
+ assert.equal((await device('enable')).enabled,true)
+ await as(c);assert.equal((await device('status')).enabled,false)
+ await assert.rejects(device('test'))
+ await as(a);await device('test')
+ await sql('reset role')
+ const jobs=(await dispatch()).jobs
+ assert.equal(jobs.length,1);assert.equal(jobs[0].kind,'Test')
+ assert.equal((await dispatch()).jobs.length,0)
+ await dispatch(",null,'"+JSON.stringify([{id:jobs[0].id,alert:jobs[0].alert,code:410}])+"'")
+ await as(a);assert.equal((await device('status')).enabled,false)
+ await device('enable')
+ const start=new Date(Date.now()+23*3600000).toISOString()
+ const event={title:'Tomorrow',date:start,venue:'Hall',weeks:1}
+ await get("mcci_write(null,'Activities','published','"+JSON.stringify(event)+"',null)")
+ await get("mcci_write(null,'News','published','{\"title\":\"Muted news\",\"body\":\"Example\"}',null)")
+ await sql('reset role')
+ const reminders=(await dispatch()).jobs
+ assert.deepEqual(reminders.map(j=>j.kind),['Reminder'])
+ assert.ok(reminders[0].alert.endsWith(':'+Date.parse(start)))
+ await as(a);await device('remove')
+ assert.equal((await device('status')).enabled,false)
+ console.log('PASS: private device registration, test queue, claims and expired endpoints')
+}
