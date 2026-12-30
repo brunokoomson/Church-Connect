@@ -221,5 +221,28 @@ const MSCI = (() => {
     const utc=Date.parse(wall+'Z');
     return localTime(new Date(utc))===wall?utc:Date.parse(londonISO(wall));
   }
-  return {node,types,summary,show,link,image,hasImage,header,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId,notifications};
+  const shareKinds={Activities:'event',Devotions:'devotion',Sermons:'sermon'};
+  function shareKey(search){
+    const key=new URLSearchParams(search).get('share')||'';
+    return /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}(?:\.(?:[0-9]|[1-4][0-9]|5[01]))?$/.test(key)?key:'';
+  }
+  function shareData(item){
+    const kind=shareKinds[item.kind];
+    if(!kind||!item.id)return null;
+    const event=item.kind==='Activities';
+    const url=new URL('https://brunokoomson.github.io/MSCI-App/community.html');
+    url.searchParams.set('share',item.id+(event?'.'+(item.index??0):''));
+    const open=event&&item.details.audience==='public';
+    const title=open?item.details.title+' · MSCI':'MSCI '+kind;
+    const text=open?title+'\n'+summary(item):'Open this MSCI '+kind+' with your approved member account.';
+    return {title,text,url:url.href};
+  }
+  function sharedItem(posts,key){
+    const [id,index]=key.split('.');
+    const item=posts.find(p=>p.id===id&&shareKinds[p.kind]);
+    if(!item)return;
+    if(item.kind!=='Activities')return index===undefined?item:undefined;
+    try{return occurrences(item)[Number(index||0)]}catch{return}
+  }
+  return {node,types,summary,show,link,image,hasImage,header,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId,notifications,shareKey,shareData,sharedItem};
 })();

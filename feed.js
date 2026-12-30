@@ -129,6 +129,18 @@ const inboxUI=(()=>{
   const badge=$('.membership'),admin=$('#administration'),alerts=$('nav').lastChild;
   const brand=$('header strong'),original=brand.textContent;
   let account=null,sequence=0,cache='';
+  let opened='';
+  function openShared(items){
+    const key=MSCI.shareKey(location.search);
+    if(!key||opened===key)return;
+    const item=MSCI.sharedItem(items,key);
+    opened=key;
+    if(item){openReading(item);return}
+    const message=account?'This item is unavailable or your account does not have access.':'Sign in to view members-only content. This link may also have expired.';
+    $('#reading').replaceChildren(MSCI.node('h3','Shared MSCI link'),MSCI.node('p',message));
+    if(!account)$('#reading').append(button('Log in',()=>location.assign('index.html?account=login&share='+key)));
+    $('#reader').showModal();
+  }
   function setPosts(posts){
     const choice=newsCategory.value;
     const categories=new Set(posts.filter(c=>c.kind==='News').map(c=>c.details.category||'General'));
@@ -141,7 +153,7 @@ const inboxUI=(()=>{
     memberAccess=false;readingDay='';
     cache='';badge.hidden=admin.hidden=alerts.hidden=true;
     if(tab==='Notifications')tab='Home';
-    $('#reader').close();$('#reading').replaceChildren();
+    $('#shareBox').close();$('#reader').close();$('#reading').replaceChildren();
     entries=samples;brand.textContent=original;
     $('footer').textContent='MSCI';
     render();
@@ -166,6 +178,7 @@ const inboxUI=(()=>{
       setPosts([...(guests?.data||[]),...(events?.data||[])]);
       if(entries!==samples)$('footer').textContent='MSCI · Public updates';
       render();
+      if(!error&&!events?.error)openShared(events?.data||[]);
     }
     if(!account)return;
     badge.hidden=false;
@@ -187,12 +200,13 @@ const inboxUI=(()=>{
     $('footer').textContent=[settings?.title||'MSCI',settings?.contact].filter(Boolean).join(' · ');
     if(location.hash==='#Notifications')tab='Notifications';
     render();
+    openShared(posts);
   }
   auth.onAuthStateChange((event,session)=>{
     const next=session?.user.id;
     if(next===account)return;
     inboxUI.clear();
-    sequence++;account=next;newsFind.value='';sermonFilters.reset();
+    sequence++;account=next;opened='';newsFind.value='';sermonFilters.reset();
     readingSearch.value=readingDate.value='';
     $('#preacher').replaceChildren();$('#sermonSeries').replaceChildren();$('#sermonCount').textContent='';
     setPosts([]);reset();

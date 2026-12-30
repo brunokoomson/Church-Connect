@@ -1,6 +1,6 @@
 const root=self.registration.scope;
 const prefix='msci:'+root+':';
-const version=prefix+'2';
+const version=prefix+'3';
 const files=['offline.html','msci-180.png','msci-192.png','msci-512.png','manifest.webmanifest','welcome.css','sunrise.svg','pwa.js','content.js','accounts.js','welcome.js','members.js','feed.js','supabase.min.js','supabase-config.js','admin.js','admin.css'];
 const url=file=>new URL(file,root).href;
 const assets=new Set(files.map(url));

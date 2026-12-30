@@ -205,6 +205,22 @@ nav{justify-content:flex-start}
 @media(max-width:700px){nav{flex-wrap:wrap;gap:1px;justify-content:center}footer{padding-bottom:145px}}
 </style>
 <dialog id="reader"><form method="dialog"><button>Close</button></form><div id="reading"></div></dialog>
+<dialog id="shareBox" aria-labelledby="shareTitle">
+<form method="dialog"><button>Close</button></form>
+<h3 id="shareTitle">Share</h3>
+<p id="shareText"></p>
+<div id="shareActions"></div>
+<input id="shareLink" readonly aria-label="Share link">
+<p id="shareStatus" role="status"></p>
+</dialog>
+<style>
+button.shareAction,article button.shareAction{margin-top:10px;background:#efe7d4;color:#152b46;font-size:15px;padding:9px 16px}
+#shareBox{max-height:90dvh;overflow:auto}
+#shareText{white-space:pre-line;overflow-wrap:anywhere}
+#shareActions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+#shareActions a{display:inline-flex;align-items:center;background:#efe7d4;color:#152b46;padding:10px 16px;border-radius:24px;font-weight:600;text-decoration:none}
+#shareLink{box-sizing:border-box;font-size:16px}
+</style>
 <script src="supabase.min.js"></script>
 <script src="supabase-config.js"></script>
 <script src="accounts.js"></script>
@@ -221,7 +237,7 @@ const verses=[
 const samples=[];
 let entries=samples,state={name:'',saved:[]},tab='Home';
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
-function openSection(label){tab=label;history.replaceState(null,'','#'+label);render();window.scrollTo(0,0)}
+function openSection(label){tab=label;history.replaceState(null,'',location.pathname+'#'+label);render();window.scrollTo(0,0)}
 for(const label of ['Home','News','Activities','Sermons','Devotions','Notifications'])$('nav').append(button(label,()=>openSection(label)));
 $('nav').lastChild.hidden=true;
 const requested=location.hash.slice(1);
@@ -246,7 +262,7 @@ function renderDevotions(){
    daily.append(MSCI.node('small','Today’s devotion'));
    if(today){
      daily.append(MSCI.node('h2',today.details.title),MSCI.node('p',MSCI.summary(today)),
-       button('Read today’s devotion →',()=>openReading(today)));
+       button('Read today’s devotion →',()=>openReading(today)),shareButton(today));
    }else daily.append(MSCI.node('p','No reading has been published for today yet.'));
    if(!archive)daily.append(button('Past devotions',()=>openSection('Devotions')));
  }
@@ -267,13 +283,37 @@ function renderDevotions(){
    const card=MSCI.node('article');
    card.append(MSCI.node('small',MSCI.summary(item)),MSCI.node('h3',d.title),
      MSCI.node('p',d.body.length>130?d.body.slice(0,127)+'…':d.body),
-     button('Read devotion →',()=>openReading(item)));
+     button('Read devotion →',()=>openReading(item)),shareButton(item));
    grid.append(card);
  }
  if(!grid.children.length)grid.textContent=past.length?'No matching readings. Try clearing the filters.':'Past readings will appear here automatically.';
 }
+function shareButton(item){
+ const b=button('Share',()=>{
+   const data=MSCI.shareData(item),panel=$('#shareBox'),actions=$('#shareActions'),status=$('#shareStatus'),field=$('#shareLink');
+   if(!data)return;
+   $('#shareText').textContent=data.text;
+   field.value=data.url;status.textContent='';actions.replaceChildren();
+   if(navigator.share)actions.append(button('Share via…',async()=>{
+     try{await navigator.share(data)}
+     catch(e){if(e.name!=='AbortError')status.textContent='Choose a service below or copy the link.'}
+   }));
+   const text=encodeURIComponent(data.text+'\n'+data.url),url=encodeURIComponent(data.url);
+   for(const [name,href] of [['WhatsApp','https://wa.me/?text='+text],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+url],['X','https://twitter.com/intent/tweet?text='+text]]){
+     const a=MSCI.node('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
+   }
+   actions.append(button('Copy link',async()=>{
+     try{await navigator.clipboard.writeText(data.url);status.textContent='Link copied.'}
+     catch{field.focus();field.select();status.textContent='Select Copy to copy this link.'}
+   }));
+   panel.showModal();
+ });
+ b.className='shareAction';b.setAttribute('aria-label','Share '+item.details.title);
+ return b;
+}
 function openReading(item){
  MSCI.show($('#reading'),item);
+ if(MSCI.shareData(item))$('#reading').append(shareButton(item));
  $('#reader').showModal();
  $('#reader').scrollTop=0;
 }
@@ -362,15 +402,15 @@ if(type==='Activities'){
  card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
 }
 if(body||item)card.append(button(type==='Activities'?'View details →':type==='Sermons'?'Open sermon →':'Read more →',()=>{
- const reader=$('#reader');
- if(item)MSCI.show($('#reading'),item);
- else $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
- reader.showModal()
+ if(item)return openReading(item);
+ $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
+ $('#reader').showModal()
 }));
 if(type==='Activities'){
  const key=savedKey(item);
  card.append(button(state.saved.includes(key)?'Saved ✓ · Remove':'Save activity',()=>toggleActivity(key)));
 }
+if(item&&MSCI.shareData(item))card.append(shareButton(item));
 grid.append(card);
 });
 if(tab==='Sermons'&&!grid.children.length){
