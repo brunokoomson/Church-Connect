@@ -17,6 +17,6 @@ foreach($size in 180,192,512){
    $g.DrawBezier($page,256,352,(256+53*$sign),295,(256+116*$sign),271,(256+177*$sign),270)
    $g.DrawBezier($pen,256,410,(256+56*$sign),358,(256+115*$sign),333,(256+165*$sign),330)
  }
- $bmp.Save((Join-Path $PSScriptRoot "msci-$size.png"),[Drawing.Imaging.ImageFormat]::Png)
+ $bmp.Save((Join-Path $PSScriptRoot "church-connect-$size.png"),[Drawing.Imaging.ImageFormat]::Png)
  $g.Dispose();$bmp.Dispose();$pen.Dispose();$page.Dispose()
 }

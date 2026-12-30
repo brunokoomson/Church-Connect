@@ -5,18 +5,18 @@ const modal = $('dialog');
   let previous, request=0;
   $('#closeStory').onclick=()=>dialog.close();
   async function refresh(){
-    MSCI.header();
+    ChurchConnect.header();
     const ticket=++request;
-    const [{data,error},events]=await Promise.all([client.rpc('msci_public_news'),client.rpc('msci_public_events')]);
+    const [{data,error},events]=await Promise.all([client.rpc('church_connect_public_news'),client.rpc('church_connect_public_events')]);
     if(ticket!==request)return;
-    const items=(data||[]).sort(MSCI.sortPosts).slice(0,3);
-    const dates=MSCI.upcoming(events.data||[]).slice(0,3);
+    const items=(data||[]).sort(ChurchConnect.sortPosts).slice(0,3);
+    const dates=ChurchConnect.upcoming(events.data||[]).slice(0,3);
     if(!error&&!events.error)try{
       const rows=[...items,...dates].map(item=>{
         const d=item.details, event=item.kind==='Activities';
-        return {kind:event?'Event':'Announcement',title:d.title,summary:event?MSCI.summary(item):MSCI.newsLabel(item),body:d.body,end:event?d.end||d.date:null};
+        return {kind:event?'Event':'Announcement',title:d.title,summary:event?ChurchConnect.summary(item):ChurchConnect.newsLabel(item),body:d.body,end:event?d.end||d.date:null};
       });
-      localStorage.setItem('msci.public.v1',JSON.stringify({time:Date.now(),rows}));
+      localStorage.setItem('church-connect.public.v1',JSON.stringify({time:Date.now(),rows}));
     }catch{}
     const key=JSON.stringify([items,dates,error?.code,error?.message]);
     if(previous===key)return;
@@ -27,11 +27,11 @@ const modal = $('dialog');
     $('#eventsWeek').hidden=!dates.length;$('#eventCards').replaceChildren();
     for(const item of [...items,...dates]){
       const event=item.kind==='Activities';
-      const card=MSCI.node('article'),d=item.details;
-      if(MSCI.hasImage(d.image))card.append(MSCI.image(d.image,d.title));
-      const read=MSCI.node('button',event?'View details →':'Read announcement →','link');
-      read.onclick=()=>{dialog.setAttribute('aria-label',event?'Event details':'Church announcement');MSCI.show($('#storyBody'),item);dialog.showModal()};
-      card.append(MSCI.node('small',event?d.eventType||'Event':MSCI.newsLabel(item)),MSCI.node('h3',d.title),MSCI.node('p',MSCI.summary(item)),read);
+      const card=ChurchConnect.node('article'),d=item.details;
+      if(ChurchConnect.hasImage(d.image))card.append(ChurchConnect.image(d.image,d.title));
+      const read=ChurchConnect.node('button',event?'View details →':'Read announcement →','link');
+      read.onclick=()=>{dialog.setAttribute('aria-label',event?'Event details':'Church announcement');ChurchConnect.show($('#storyBody'),item);dialog.showModal()};
+      card.append(ChurchConnect.node('small',event?d.eventType||'Event':ChurchConnect.newsLabel(item)),ChurchConnect.node('h3',d.title),ChurchConnect.node('p',ChurchConnect.summary(item)),read);
       (event?$('#eventCards'):cards).append(card);
     }
   }
@@ -44,7 +44,7 @@ const submit = $('#submitAccount');
 const password = $('#password');
 const email = $('#email');
 const notice = $('#notice');
-const labels = {join:'Join MSCI',login:'Log in',forgot:'Send reset link',reset:'Update password'};
+const labels = {join:'Join Church Connect',login:'Log in',forgot:'Send reset link',reset:'Update password'};
 let mode, member, busy = false;
 
 function show(next, message = '') {
@@ -69,9 +69,9 @@ function show(next, message = '') {
 function updateHeader(session) {
   member = session?.user;
   $('#login').textContent = member ? 'Log out' : 'Log in';
-  $('#join').textContent = member ? 'My dashboard' : 'Join MSCI';
+  $('#join').textContent = member ? 'My dashboard' : 'Join Church Connect';
 }
-const shareTarget=MSCI.shareKey(location.search);
+const shareTarget=ChurchConnect.shareKey(location.search);
 function dashboard() { location.assign('community.html'+(shareTarget?'?share='+shareTarget:'')); }
 $('#join').onclick = () => member ? dashboard() : show('join');
 $('#login').onclick = async () => {
@@ -88,7 +88,7 @@ form.onsubmit = async event => {
   event.preventDefault();
   if (busy) return;
   if (location.protocol === 'file:') {
-    notice.textContent = 'Open MSCI through a web server to use member accounts.';
+    notice.textContent = 'Open Church Connect through a web server to use member accounts.';
     return;
   }
   busy = submit.disabled = true;

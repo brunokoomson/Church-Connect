@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 const read=f=>readFileSync(f,'utf8')
-const {videoId}=runInNewContext(read('content.js')+'\nMSCI',{URL})
+const {videoId}=runInNewContext(read('content.js')+'\nChurchConnect',{URL})
 const id='abC123_-xyz'
 for(const base of ['youtu.be/','www.youtube.com/watch?v=','youtube.com/live/','m.youtube.com/shorts/','www.youtube-nocookie.com/embed/']){
   assert.equal(videoId('https://'+base+id+(base.endsWith('=')?'&list=one':'?si=test')),id)

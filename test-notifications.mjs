@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-const {notifications}=runInNewContext(readFileSync('content.js','utf8')+'\nMSCI')
+const {notifications}=runInNewContext(readFileSync('content.js','utf8')+'\nChurchConnect')
 const now=Date.parse('2030-06-01T10:00Z'),hour=3600000
 const prefs={News:true,Activities:true,Devotions:true,Sermons:true,Notifications:true,hours:24}
 const post=(kind,details={})=>({id:kind,kind,details,stage:'published',changed:new Date(now-hour).toISOString()})

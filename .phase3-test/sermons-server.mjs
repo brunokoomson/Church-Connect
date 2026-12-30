@@ -1,4 +1,4 @@
-﻿import http from 'node:http'
+import http from 'node:http'
 import {PGlite} from './package/dist/index.js'
 import {readFileSync} from 'node:fs'
 const file=f=>readFileSync(f,'utf8')
@@ -11,18 +11,18 @@ create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb,
 insert into auth.users(id,email,raw_user_meta_data) values ('${a}','a@example.invalid','{"full_name":"Test Administrator"}'),('${b}','b@example.invalid','{"full_name":"Demo Member"}');`)
 await db.exec(file('member-profiles.sql'))
 await db.exec(file('administration.sql'))
-await db.exec(file('MSCI-news.sql'))
-await db.exec(file('MSCI-events.sql'))
+await db.exec(file('church-connect-news.sql'))
+await db.exec(file('church-connect-events.sql'))
 await db.exec(file('first-admin.sql').replace('PASTE-YOUR-USER-UID-HERE',a))
 await db.exec("set role authenticated; set request.jwt.claim.sub='"+a+"'")
 for(const [title,date,stage] of [['Older test sermon','2026-01-01','published'],['Private test draft','2026-12-30','draft']]){
- await db.query("select mcci_write(null,'Sermons',$1,$2,null)",[stage,JSON.stringify({title,date,speaker:'Guest preacher',reference:'John 1:1',body:'Test message',series:'Beginnings'})])
+ await db.query("select church_connect_write(null,'Sermons',$1,$2,null)",[stage,JSON.stringify({title,date,speaker:'Guest preacher',reference:'John 1:1',body:'Test message',series:'Beginnings'})])
 }
 const fake=`const user={id:'${a}',email:'a@example.invalid',user_metadata:{full_name:'Test Administrator'}};
 const callback=new URLSearchParams(),authError=false,recovering=false;const auth={onAuthStateChange:f=>setTimeout(()=>f('INITIAL_SESSION',{user}),0),getSession:async()=>({data:{session:null}})};
 const client={rpc:async(name,args)=>fetch('/'+name,{method:'POST',body:JSON.stringify(args||{})}).then(r=>r.json()),from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})};`
 const allowed=['index.html','welcome.js','welcome.css','sunrise.svg','admin.html','community.html','accounts.js','content.js','feed.js','members.js','admin.js','admin.css','supabase.min.js','supabase-config.js']
-const rpc={msci_public_events:[],msci_public_news:[],mcci_overview:[],mcci_feed:[],mcci_manage:['person','operation'],mcci_write:['item_id','category','publication','payload','previous']}
+const rpc={church_connect_public_events:[],church_connect_public_news:[],church_connect_overview:[],church_connect_feed:[],church_connect_manage:['person','operation'],church_connect_write:['item_id','category','publication','payload','previous']}
 const server=http.createServer(async(req,res)=>{
 const f=req.url.slice(1)
 if(allowed.includes(f)){

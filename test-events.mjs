@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-const events=runInNewContext(readFileSync('content.js','utf8')+'\nMSCI',{TextEncoder})
+const events=runInNewContext(readFileSync('content.js','utf8')+'\nChurchConnect',{TextEncoder})
 const service={kind:'Activities',id:'abc',details:{
   title:'Sunday worship',venue:'Church, Hall',address:'London',weeks:'3',
   body:'Peace; hope\n'+'🙏'.repeat(75),date:events.londonISO('2030-03-24T10:00'),end:events.londonISO('2030-03-24T11:30')

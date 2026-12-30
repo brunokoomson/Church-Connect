@@ -1,7 +1,7 @@
 import {readFileSync as read} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const root='https://brunokoomson.github.io/MSCI-App/'
+const root='https://brunokoomson.github.io/Church-Connect/'
 const manifest=JSON.parse(read('manifest.webmanifest','utf8'))
 for(const item of manifest.icons){
  const png=read(item.src)
@@ -23,7 +23,7 @@ for(const file of ['index.html','community.html','admin.html','']){
  events.fetch({request:{url:root+file,method:'GET',mode:'navigate'},respondWith:waitUntil})
  assert.match(await work,/Offline reading/)
 }
-for(const url of ['https://example.supabase.co/rest/v1/rpc/mcci_feed',root+'accounts.js?code=example',root+'../other']){
+for(const url of ['https://example.supabase.co/rest/v1/rpc/church_connect_feed',root+'accounts.js?code=example',root+'../other']){
  events.fetch({request:{url,method:'GET'},respondWith:()=>assert.fail()})
 }
 events.push({data:{json:()=>({kind:'Reminder',body:'private'})},waitUntil})

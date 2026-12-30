@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const {shareData,sharedItem,shareKey,occurrences}=runInNewContext(readFileSync('content.js','utf8')+'\nMSCI',{URL,URLSearchParams})
+const {shareData,sharedItem,shareKey,occurrences}=runInNewContext(readFileSync('content.js','utf8')+'\nChurchConnect',{URL,URLSearchParams})
 const id='12345678-1234-4567-890a-b123456789ab'
 const details={title:'Private title',body:'Secret notes',prayer:'Private prayer',date:'2030-01-01T10:00:00Z',weeks:2,venue:'Private venue',audience:'members'}
 for(const kind of ['Devotions','Activities','Sermons']){

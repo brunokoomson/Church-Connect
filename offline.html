@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MSCI · Offline reading</title><meta name="theme-color" content="#152b46">
+<title>Church Connect · Offline reading</title><meta name="theme-color" content="#152b46">
 <style>
 body{margin:32px auto;background:#faf8f2;color:#152b46;font:16px/1.55 system-ui;width:min(90%,700px)}
 header{display:flex;align-items:center;gap:14px}img{border-radius:14px}a{margin-left:auto;color:inherit}
@@ -9,14 +9,14 @@ section,article{border-radius:18px;padding:24px;margin:16px 0;background:white;o
 section{background:#152b46;color:white}small{color:#ffcf78;letter-spacing:.12em}blockquote{font:1.6rem/1.35 Georgia;margin:16px 0}
 p{white-space:pre-line}
 </style></head><body>
-<header><img src="msci-180.png" width="54" alt=""><b>MSCI</b><a href="index.html">Try again ↗</a></header>
+<header><img src="church-connect-180.png" width="54" alt=""><b>Church Connect</b><a href="index.html">Try again ↗</a></header>
 <h1>Offline reading</h1>
 <p>Reconnect for current updates, member content and notifications.</p>
 <section><small>A MOMENT OF PEACE</small><blockquote>Be still, and know that I am God.</blockquote>Psalm 46:10 · KJV (excerpt)
 <p>Pause for a moment. Which concern could you bring to God today? Name it in prayer, then sit quietly before returning to your day.</p></section>
 <main></main><script>
 try {
- const saved=JSON.parse(localStorage.getItem('msci.public.v1'));
+ const saved=JSON.parse(localStorage.getItem('church-connect.public.v1'));
  if(saved && Date.now()-saved.time<7*86400000){
  const main=document.querySelector('main');
  main.textContent='Public updates saved '+new Date(saved.time).toLocaleString()+'. Check for changes when online.';

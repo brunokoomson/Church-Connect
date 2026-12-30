@@ -17,7 +17,7 @@ const fake=`const user={id:'${a}',email:'a@example.invalid',user_metadata:{full_
 const auth={onAuthStateChange:f=>setTimeout(()=>f('INITIAL_SESSION',{user}),0),getSession:async()=>({data:{session:null}})};
 const client={rpc:async(name,args)=>fetch('/'+name,{method:'POST',body:JSON.stringify(args||{})}).then(r=>r.json()),from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})};`
 const allowed=['admin.html','community.html','accounts.js','content.js','feed.js','members.js','admin.js','admin.css','supabase.min.js','supabase-config.js']
-const rpc={mcci_overview:[],mcci_feed:[],mcci_manage:['person','operation'],mcci_write:['item_id','category','publication','payload','previous']}
+const rpc={church_connect_overview:[],church_connect_feed:[],church_connect_manage:['person','operation'],church_connect_write:['item_id','category','publication','payload','previous']}
 const server=http.createServer(async(req,res)=>{
 const f=req.url.slice(1)
 if(allowed.includes(f)){

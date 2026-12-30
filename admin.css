@@ -5,7 +5,7 @@ body{margin:0;background:#f9f7f1;color:var(--ink);font:16px/1.5 "Segoe UI",sans-
 a{color:inherit}#gate{max-width:660px;margin:12vh auto;padding:32px}
 #workspace{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}
 aside{background:linear-gradient(155deg,#10253e,#1e4260);color:white;padding:32px 18px}
-.brand{font: bold 26px Georgia;letter-spacing:3px;text-decoration:none;display:block;margin:0 10px}
+.brand{font: bold 21px/1.2 Georgia;letter-spacing:-.02em;text-decoration:none;display:block;margin:0 10px}
 .brand span,aside small{color:var(--gold)}
 aside small{display:block;margin:6px 12px 36px}
 small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.7px;color:#795623}
@@ -73,5 +73,6 @@ label select{display:block;width:100%;font-weight:400;margin-top:5px}
 .photoField button:first-child{background:#152b46;color:white}
 .photoSample img{max-width:100%;max-height:160px;object-fit:contain;border-radius:10px;margin-top:12px}
 .photoSample img.bannerSample{width:100%;aspect-ratio:3;object-fit:cover}
+@media(max-width:460px){.back{position:static;padding:8px 10px}}
 .devotionVerse{border-left:4px solid #b48a41;margin:18px 0;padding:12px 18px;font:22px/1.5 Georgia;background:white}
 .devotionVerse cite{display:block;margin-top:12px;font:600 15px "Segoe UI",sans-serif;color:#795623}

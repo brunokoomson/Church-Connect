@@ -20,8 +20,8 @@ globalThis.fetch=async(url,init)=>{
  if(!data.seed)return Response.json({init:true})
  return Response.json({keys:data.seed,jobs:[{id:'example',alert:'test',kind:'Test',subscription}]})
 }
-await import('./supabase/functions/msci-push/index.ts')
+await import('./supabase/functions/church-connect-push/index.ts')
 assert.equal((await handler(new Request('https://example.invalid'))).status,403)
-const result=await handler(new Request('https://example.invalid',{method:'POST',headers:{'x-msci-job':'b'.repeat(72)}}))
+const result=await handler(new Request('https://example.invalid',{method:'POST',headers:{'x-church-connect-job':'b'.repeat(72)}}))
 assert.equal(result.status,200);assert.ok(sent&&done)
 console.log('PASS: protected scheduler, VAPID setup, encrypted test message and acknowledgement')

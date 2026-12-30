@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MSCI · Church family</title>
+<title>Church Connect · Church family</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="msci-180.png">
-<link rel="icon" href="msci-192.png">
+<link rel="apple-touch-icon" href="church-connect-180.png">
+<link rel="icon" href="church-connect-192.png">
 <meta name="theme-color" content="#152b46">
-<meta name="apple-mobile-web-app-title" content="MSCI">
+<meta name="apple-mobile-web-app-title" content="Church Connect">
 <meta name="mobile-web-app-capable" content="yes">
 <script defer src="pwa.js"></script>
 <style>
@@ -24,11 +24,11 @@ article{display:flex;flex-direction:column;align-items:start}article button{marg
 footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}dialog::backdrop{background:#0d233d99}input{width:100%;padding:10px;border:1px solid #888;border-radius:8px;margin:6px 0 16px}
 @media(max-width:520px){nav button{font-size:14px;padding:9px 8px}.hero:after{right:5%}header button{font-size:14px}}
 @media(max-width:700px){nav{position:fixed;bottom:0;left:0;width:100%;background:white;z-index:4;justify-content:space-evenly;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 20px #172b4912}nav button{padding:10px 4px;font-size:clamp(12px,3.6vw,16px)}footer{padding-bottom:100px}}</style></head>
-<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MSCI</strong> ↗</a><div class="row">
+<body><header style="flex-wrap:wrap"><a href="index.html" style="color:inherit;text-decoration:none"><strong style="letter-spacing:.01em">✝ Church Connect</strong> ↗</a><div class="row">
 <button hidden id="bell" aria-label="Notifications" title="Notifications">
 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"/></svg>
 <span hidden id="unread"></span></button>
-<button hidden id="myProfile">My Profile</button><button id="profile">Join MSCI</button></div></header>
+<button hidden id="myProfile">My Profile</button><button id="profile">Join Church Connect</button></div></header>
 <div class="membership" hidden><span id="approval"></span><a hidden href="admin.html" id="administration">Administration →</a></div>
 <nav aria-label="Church community"></nav>
 <main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
@@ -51,13 +51,13 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 </section>
 <dialog id="alertSettings" aria-labelledby="preferencesTitle">
 <form id="alertForm">
-<small>MSCI · In-app alerts</small>
+<small>Church Connect · In-app alerts</small>
 <h3 id="preferencesTitle">Notification preferences</h3>
 <p>Choose what appears in your inbox. You can still find muted updates in their usual sections.</p>
 <div id="categories"></div>
 <label for="leadTime">Remind me before each event</label>
 <select id="leadTime"><option value="0">Off</option><option value="1">1 hour before</option><option value="24">24 hours before</option><option value="48">48 hours before</option></select>
-<p>Reminders are separate from new event alerts. Enable push on each device to receive them when MSCI is closed.</p>
+<p>Reminders are separate from new event alerts. Enable push on each device to receive them when Church Connect is closed.</p>
 <p role="status" id="preferenceNote"></p>
 <div class="row"><button type="button" id="dismissSettings">Cancel</button><button id="applySettings">Save preferences</button></div>
 </form></dialog>
@@ -151,7 +151,7 @@ h1{overflow-wrap:anywhere}
 </form>
 </dialog>
 <p id="status" role="status"></p>
-<footer>MSCI · Sample programme</footer>
+<footer>Church Connect · Sample programme</footer>
 <style>
 .membership{width:min(94%,980px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#695021}
 .membership a{font-weight:600;color:#152b46}
@@ -247,7 +247,7 @@ const readingSearch=$('#readingSearch'),readingDate=$('#readingDate');
 readingSearch.oninput=readingDate.oninput=render;
 $('#clearReadings').onclick=()=>{readingSearch.value=readingDate.value='';render()};
 function renderDevotions(){
- const day=readingDay||MSCI.localTime(new Date()).slice(0,10);
+ const day=readingDay||ChurchConnect.localTime(new Date()).slice(0,10);
  const readings=memberAccess?entries.filter(r=>r[0]==='Devotions').map(r=>r[4])
    .sort((a,b)=>b.details.date.localeCompare(a.details.date)||b.changed.localeCompare(a.changed)):[];
  const today=readings.find(c=>c.details.date===day);
@@ -259,18 +259,18 @@ function renderDevotions(){
  daily.hidden=!memberAccess||(!archive&&!(today&&tab==='Home'));
  $('#archiveTools').hidden=!archive||!memberAccess;
  if(!daily.hidden){
-   daily.append(MSCI.node('small','Today’s devotion'));
+   daily.append(ChurchConnect.node('small','Today’s devotion'));
    if(today){
-     daily.append(MSCI.node('h2',today.details.title),MSCI.node('p',MSCI.summary(today)),
+     daily.append(ChurchConnect.node('h2',today.details.title),ChurchConnect.node('p',ChurchConnect.summary(today)),
        button('Read today’s devotion →',()=>openReading(today)),shareButton(today));
-   }else daily.append(MSCI.node('p','No reading has been published for today yet.'));
+   }else daily.append(ChurchConnect.node('p','No reading has been published for today yet.'));
    if(!archive)daily.append(button('Past devotions',()=>openSection('Devotions')));
  }
  if(!archive)return;
  $('#heading').textContent=memberAccess?'Devotional archive':'Daily devotions';
  const grid=$('.grid');
  if(!memberAccess){
-   grid.textContent='Daily readings are available to approved MSCI members.';
+   grid.textContent='Daily readings are available to approved Church Connect members.';
    if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
    return;
  }
@@ -280,9 +280,9 @@ function renderDevotions(){
    const d=item.details;
    if(readingDate.value&&readingDate.value!==d.date)continue;
    if(![d.title,d.reference,d.verse,d.body,d.prayer].join(' ').toLowerCase().includes(term))continue;
-   const card=MSCI.node('article');
-   card.append(MSCI.node('small',MSCI.summary(item)),MSCI.node('h3',d.title),
-     MSCI.node('p',d.body.length>130?d.body.slice(0,127)+'…':d.body),
+   const card=ChurchConnect.node('article');
+   card.append(ChurchConnect.node('small',ChurchConnect.summary(item)),ChurchConnect.node('h3',d.title),
+     ChurchConnect.node('p',d.body.length>130?d.body.slice(0,127)+'…':d.body),
      button('Read devotion →',()=>openReading(item)),shareButton(item));
    grid.append(card);
  }
@@ -290,7 +290,7 @@ function renderDevotions(){
 }
 function shareButton(item){
  const b=button('Share',()=>{
-   const data=MSCI.shareData(item),panel=$('#shareBox'),actions=$('#shareActions'),status=$('#shareStatus'),field=$('#shareLink');
+   const data=ChurchConnect.shareData(item),panel=$('#shareBox'),actions=$('#shareActions'),status=$('#shareStatus'),field=$('#shareLink');
    if(!data)return;
    $('#shareText').textContent=data.text;
    field.value=data.url;status.textContent='';actions.replaceChildren();
@@ -300,7 +300,7 @@ function shareButton(item){
    }));
    const text=encodeURIComponent(data.text+'\n'+data.url),url=encodeURIComponent(data.url);
    for(const [name,href] of [['WhatsApp','https://wa.me/?text='+text],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+url],['X','https://twitter.com/intent/tweet?text='+text]]){
-     const a=MSCI.node('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
+     const a=ChurchConnect.node('a',name);a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
    }
    actions.append(button('Copy link',async()=>{
      try{await navigator.clipboard.writeText(data.url);status.textContent='Link copied.'}
@@ -312,8 +312,8 @@ function shareButton(item){
  return b;
 }
 function openReading(item){
- MSCI.show($('#reading'),item);
- if(MSCI.shareData(item))$('#reading').append(shareButton(item));
+ ChurchConnect.show($('#reading'),item);
+ if(ChurchConnect.shareData(item))$('#reading').append(shareButton(item));
  $('#reader').showModal();
  $('#reader').scrollTop=0;
 }
@@ -349,8 +349,8 @@ const newsFind=$('#newsFind'),newsCategory=$('#newsCategory');
 newsFind.oninput=newsCategory.onchange=render;
 function render(){
 $('h1').textContent='Welcome, '+(state.name||'church family');
-$('#profile').textContent=state.name?'Log out':'Join MSCI';
-$('#heading').textContent=tab==='Home'?(entries===samples?'This week at MSCI':'Latest at MSCI'):tab==='News'?'News & announcements':tab;
+$('#profile').textContent=state.name?'Log out':'Join Church Connect';
+$('#heading').textContent=tab==='Home'?(entries===samples?'This week at Church Connect':'Latest at Church Connect'):tab==='News'?'News & announcements':tab;
 $('#newsTools').hidden=tab!=='News';
 $('#eventTools').hidden=tab!=='Activities';
 $('#sermonTools').hidden=tab!=='Sermons'||!memberAccess;
@@ -364,15 +364,15 @@ if(tab==='Notifications'){if(memberAccess)inboxUI.paint();return}
 if(tab==='Devotions')return;
 let rows=entries.filter(row=>row[0]!=='Activities'&&row[0]!=='Devotions');
 if(tab==='Sermons'&&!memberAccess){
- grid.textContent='Sermons are available to approved MSCI members.';
+ grid.textContent='Sermons are available to approved Church Connect members.';
  if(!state.name)grid.append(button('Log in',()=>location.assign('index.html?account=login')));
  return;
 }
 if(tab==='Sermons'||tab==='Home')rows=sermonRows(rows);
 if(tab==='Home'||tab==='Activities'){
- const dates=MSCI.upcoming(entries.filter(row=>row[0]==='Activities').map(row=>row[4]))
+ const dates=ChurchConnect.upcoming(entries.filter(row=>row[0]==='Activities').map(row=>row[4]))
  .filter(c=>tab==='Home'||eventChoice.value==='All upcoming'||(eventChoice.value==='Services'?c.details.eventType==='Service':state.saved.includes(savedKey(c))))
- .map(c=>[c.kind,c.details.title,MSCI.summary(c),c.details.body,c]);
+ .map(c=>[c.kind,c.details.title,ChurchConnect.summary(c),c.details.body,c]);
  if(tab==='Activities')rows=dates;
  else rows.splice(Math.min(1,rows.length),0,...dates.slice(0,2));
 }
@@ -382,35 +382,35 @@ const card=document.createElement('article');
 if(type==='News'){
  const category=item.details.category||'General';
  if(tab==='News'&&((newsCategory.value&&category!==newsCategory.value)||!(title+' '+body+' '+category).toLowerCase().includes(newsFind.value.trim().toLowerCase())))return;
- if(MSCI.featured(item))card.className='featuredNews';
+ if(ChurchConnect.featured(item))card.className='featuredNews';
 }
 for(const [tag,text] of [['small',type],['h3',title],['p',summary]]){const el=document.createElement(tag);el.textContent=text;card.append(el)}
-if(item && MSCI.hasImage(item.details.image)){
- const cover=MSCI.image(item.details.image,title);
+if(item && ChurchConnect.hasImage(item.details.image)){
+ const cover=ChurchConnect.image(item.details.image,title);
  cover.onerror=()=>cover.remove();card.prepend(cover);
 }
 if(type==='Sermons'){
  const d=item.details;
  card.className=tab==='Home'?'sermonCard latestSermon':'sermonCard';
- card.querySelector('small').textContent=tab==='Home'?'Latest sermon':MSCI.videoId(d.video)?'Video sermon':'Sermon';
- if(d.reference)card.append(MSCI.node('p',d.reference,'passages'));
- if(d.body)card.append(MSCI.node('p',d.body.length>150?d.body.slice(0,147)+'…':d.body));
+ card.querySelector('small').textContent=tab==='Home'?'Latest sermon':ChurchConnect.videoId(d.video)?'Video sermon':'Sermon';
+ if(d.reference)card.append(ChurchConnect.node('p',d.reference,'passages'));
+ if(d.body)card.append(ChurchConnect.node('p',d.body.length>150?d.body.slice(0,147)+'…':d.body));
 }
-if(type==='News')card.querySelector('small').textContent=MSCI.newsLabel(item);
+if(type==='News')card.querySelector('small').textContent=ChurchConnect.newsLabel(item);
 if(type==='Activities'){
  card.className='eventCard';
  card.querySelector('small').textContent=(item.details.eventType||'Event')+(+item.details.weeks>1?' · Weekly':'');
 }
 if(body||item)card.append(button(type==='Activities'?'View details →':type==='Sermons'?'Open sermon →':'Read more →',()=>{
  if(item)return openReading(item);
- $('#reading').replaceChildren(MSCI.node('h3',title),MSCI.node('p',body));
+ $('#reading').replaceChildren(ChurchConnect.node('h3',title),ChurchConnect.node('p',body));
  $('#reader').showModal()
 }));
 if(type==='Activities'){
  const key=savedKey(item);
  card.append(button(state.saved.includes(key)?'Saved ✓ · Remove':'Save activity',()=>toggleActivity(key)));
 }
-if(item&&MSCI.shareData(item))card.append(shareButton(item));
+if(item&&ChurchConnect.shareData(item))card.append(shareButton(item));
 grid.append(card);
 });
 if(tab==='Sermons'&&!grid.children.length){

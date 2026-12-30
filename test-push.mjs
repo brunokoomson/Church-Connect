@@ -1,15 +1,15 @@
 // Runs inside test-admin before database teardown.
 export async function testPush({sql,get,as,a,b,c,assert,file}){
  await sql("reset role; create role service_role")
- await sql(file('MSCI-push.sql').split('-- Scheduler')[0]+'commit;')
- const dispatch=(args='')=>get("msci_dispatch((select token from mcci_private.push_config)"+args+")")
- await assert.rejects(get("msci_dispatch('bad')"),{code:'42501'})
+ await sql(file('church-connect-push.sql').split('-- Scheduler')[0]+'commit;')
+ const dispatch=(args='')=>get("church_connect_dispatch((select token from church_connect_private.push_config)"+args+")")
+ await assert.rejects(get("church_connect_dispatch('bad')"),{code:'42501'})
  await dispatch(`,'{"publicKey":"test"}'`)
  const sub=JSON.stringify({endpoint:'https://fcm.googleapis.com/fcm/send/example',keys:{auth:'a'.repeat(22),p256dh:'p'.repeat(87)}})
- const device=(op,data=sub)=>get("msci_device('"+op+"','"+data+"')")
+ const device=(op,data=sub)=>get("church_connect_device('"+op+"','"+data+"')")
  await as(b);await assert.rejects(device('enable'),{code:'42501'})
  await as(a)
- await assert.rejects(get("msci_dispatch('bad')"),{code:'42501'})
+ await assert.rejects(get("church_connect_dispatch('bad')"),{code:'42501'})
  await assert.rejects(device('enable',sub.replace('fcm.googleapis.com','example.org')))
  assert.equal((await device('enable')).enabled,true)
  await as(c);assert.equal((await device('status')).enabled,false)
@@ -24,8 +24,8 @@ export async function testPush({sql,get,as,a,b,c,assert,file}){
  await device('enable')
  const start=new Date(Date.now()+23*3600000).toISOString()
  const event={title:'Tomorrow',date:start,venue:'Hall',weeks:1}
- await get("mcci_write(null,'Activities','published','"+JSON.stringify(event)+"',null)")
- await get("mcci_write(null,'News','published','{\"title\":\"Muted news\",\"body\":\"Example\"}',null)")
+ await get("church_connect_write(null,'Activities','published','"+JSON.stringify(event)+"',null)")
+ await get("church_connect_write(null,'News','published','{\"title\":\"Muted news\",\"body\":\"Example\"}',null)")
  await sql('reset role')
  const reminders=(await dispatch()).jobs
  assert.deepEqual(reminders.map(j=>j.kind),['Reminder'])

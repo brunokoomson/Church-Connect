@@ -2,7 +2,7 @@ import webpush from "npm:web-push@3.6.7";
 
 type Job = { id:string; alert:string; kind:string; subscription:{endpoint:string; keys:{p256dh:string; auth:string}} };
 Deno.serve(async req=>{
-  const proof=req.headers.get("x-msci-job");
+  const proof=req.headers.get("x-church-connect-job");
   if(req.method!=="POST"||!proof||!/^[-a-f0-9]{72}$/.test(proof))return new Response(null,{status:403});
   const secret=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!secret)return new Response("Missing service credential",{status:500});
@@ -11,7 +11,7 @@ Deno.serve(async req=>{
     stage="database";
     const headers=new Headers({apikey:secret,"Content-Type":"application/json"});
     if(!secret.startsWith("sb_secret_"))headers.set("Authorization","Bearer "+secret);
-    const response=await fetch(Deno.env.get("SUPABASE_URL")+"/rest/v1/rpc/msci_dispatch",{
+    const response=await fetch(Deno.env.get("SUPABASE_URL")+"/rest/v1/rpc/church_connect_dispatch",{
       method:"POST",headers,
       body:JSON.stringify({proof,...args})
     });
@@ -38,7 +38,7 @@ Deno.serve(async req=>{
         try{
           const request=webpush.generateRequestDetails(subscription,JSON.stringify({kind}),{
             TTL:kind==="Test"?120:300,
-            vapidDetails:{subject:"https://brunokoomson.github.io/MSCI-App/",...batch.keys}
+            vapidDetails:{subject:"https://brunokoomson.github.io/Church-Connect/",...batch.keys}
           });
           const headers=new Headers(request.headers);
           headers.delete("content-length");
