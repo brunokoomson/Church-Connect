@@ -35,6 +35,8 @@ The GitHub Pages source is the gh-pages branch. Publish only the website assets,
 
 ### Push delivery
 
+The app owner confirmed three tests on an installed iPhone on 30 December 2026. Offline reading opened without a connection, a push arrived while the app was in the background, and tapping the notification opened the notification centre. Android device testing remains unconfirmed.
+
 The existing MSCI project already has the msci-push Edge Function and MSCI-push.sql installed. Keep legacy JWT verification off for this function only. The scheduler sends its own credential, validated in the private dispatch routine. Never copy signing keys, scheduler credentials or a service key into the website. The scheduler URL in the SQL is project specific. Pause dispatch with the Supabase Cron job named msci-push.
 
 Approved members opt in separately on each device via Notifications → Push notifications on this device → Enable push. Request a test and lock the phone. The cron job checks every minute. It uses the saved categories and London service schedule, skips read alerts and limits retries. No past posts are sent at enrolment. A test goes only to its requesting device. Signing out unsubscribes the browser. To remove the server registration immediately, turn off push before signing out.
