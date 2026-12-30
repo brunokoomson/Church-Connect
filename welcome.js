@@ -10,6 +10,13 @@ const modal = $('dialog');
     if(ticket!==request)return;
     const items=(data||[]).sort(MSCI.sortPosts).slice(0,3);
     const dates=MSCI.upcoming(events.data||[]).slice(0,3);
+    if(!error&&!events.error)try{
+      const rows=[...items,...dates].map(item=>{
+        const d=item.details, event=item.kind==='Activities';
+        return {kind:event?'Event':'Announcement',title:d.title,summary:event?MSCI.summary(item):MSCI.newsLabel(item),body:d.body,end:event?d.end||d.date:null};
+      });
+      localStorage.setItem('msci.public.v1',JSON.stringify({time:Date.now(),rows}));
+    }catch{}
     const key=JSON.stringify([items,dates,error?.code,error?.message]);
     if(previous===key)return;
     previous=key;

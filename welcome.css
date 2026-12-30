@@ -1,6 +1,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f8f7f4;color:#172b49;font:16px/1.55 "Segoe UI",sans-serif}
 .wrap{width:min(89%,1180px);margin:auto}
+#installBox:not([hidden]){display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid #dcd6c9;flex-wrap:wrap}
+#installBox img{border-radius:12px}
+#installBox>div{flex:1 1 190px}
+#installHint{font-size:14px;line-height:1.5;margin-top:3px}
+#installApp{background:#152b46;color:white}
 header,nav,.actions,.logo,.title,.verse{display:flex;align-items:center;justify-content:space-between;gap:24px}
 header{padding:19px 0}
 .logo{font:bold 30px Georgia;letter-spacing:.06em;gap:8px}

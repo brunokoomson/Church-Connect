@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MSCI · Church family</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="msci-180.png">
+<link rel="icon" href="msci-192.png">
+<meta name="theme-color" content="#152b46">
+<meta name="apple-mobile-web-app-title" content="MSCI">
+<meta name="mobile-web-app-capable" content="yes">
+<script defer src="pwa.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#152b46;font:16px/1.55 "Segoe UI",sans-serif}
 header,main,nav,footer{width:min(94%,980px);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -34,6 +41,12 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <button id="preferences">Notification preferences</button>
 </div>
 <p id="inboxNote" role="status"></p>
+<details id="pushBox" hidden>
+<summary>Push notifications on this device</summary>
+<p id="pushNote" role="status"></p>
+<button id="pushToggle" hidden>Enable push</button>
+<button id="pushTest" hidden>Send test to this device</button>
+</details>
 <div id="alertRows"></div>
 </section>
 <dialog id="alertSettings" aria-labelledby="preferencesTitle">
@@ -44,7 +57,7 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <div id="categories"></div>
 <label for="leadTime">Remind me before each event</label>
 <select id="leadTime"><option value="0">Off</option><option value="1">1 hour before</option><option value="24">24 hours before</option><option value="48">48 hours before</option></select>
-<p>Reminders appear while MSCI is open or when you return before the start time. They work independently of new event alerts.</p>
+<p>Reminders are separate from new event alerts. Enable push on each device to receive them when MSCI is closed.</p>
 <p role="status" id="preferenceNote"></p>
 <div class="row"><button type="button" id="dismissSettings">Cancel</button><button id="applySettings">Save preferences</button></div>
 </form></dialog>
@@ -80,6 +93,9 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 #onlyUnread[aria-pressed=true]{background:#152b46;color:white}
 #inbox button:disabled,#alertForm button:disabled{opacity:.55;cursor:default}
 #inboxNote,#alertForm p{font-size:14px;color:#475a6e}
+#pushBox{background:#efe7d4;padding:14px 18px;border-radius:16px;margin-bottom:18px}
+#pushBox summary{cursor:pointer;font-weight:600}
+#pushBox button{margin:4px}
 .alertItem{background:white;border:1px solid #dedbd1;border-left:5px solid #dedbd1;border-radius:14px;margin:12px 0;padding:16px}
 .alertItem.fresh{border-left-color:#ae7927;background:#fffdf7}
 .alertOpen{flex:1 1 270px;text-align:left;padding:0;background:none;color:inherit;border-radius:4px;overflow-wrap:anywhere}

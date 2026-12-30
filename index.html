@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSCI | Mustard Seed Chapel International</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="msci-180.png">
+<link rel="icon" href="msci-192.png">
+<meta name="theme-color" content="#152b46">
+<meta name="apple-mobile-web-app-title" content="MSCI">
+<meta name="mobile-web-app-capable" content="yes">
+<script defer src="pwa.js"></script>
 <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
@@ -22,6 +29,11 @@
 <a class="link" href="community.html#Sermons">Read sermons ↗</a>
 </div>
 </section>
+<aside class="wrap" id="installBox" hidden>
+<img src="msci-180.png" alt="" width="48" height="48">
+<div><b>MSCI on your home screen</b><div id="installHint">Open the app in one tap and read public updates offline.</div></div>
+<button class="pill" id="installApp">Install MSCI</button>
+</aside>
 <section class="verse wrap">
 <div class="eyebrow">Verse of the day</div>
 <div><blockquote id="verse"></blockquote><cite id="reference"></cite></div>
