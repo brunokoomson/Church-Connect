@@ -19,10 +19,44 @@ const MSCI = (() => {
     if (kind==='Activities' && date) return eventSummary(d);
     return [date,d.venue,d.speaker,d.reference,d.series].filter(Boolean).join(' · ') || String(d.body||'').slice(0,110);
   }
+  const stored=value=>/^msci:[a-f0-9-]{36}$/.test(value);
+  const raster=value=>/^data:image\/(jpeg|png|webp);base64,/.test(value);
+  const hasImage=value=>stored(value)||raster(value)||!!link(value);
+  async function resolveImage(value){
+    if(!stored(value))return raster(value)?value:link(value);
+    const {data}=await client.rpc('msci_image',{ref:value.slice(5)});
+    return raster(data)?data:'';
+  }
   function image(url,alt) {
     const img=node('img',null,'postImage');
-    img.alt=alt;img.referrerPolicy='no-referrer';img.src=link(url);
+    img.alt=alt;img.referrerPolicy='no-referrer';
+    if(stored(url))resolveImage(url).then(src=>{if(src)img.src=src;else img.hidden=true});
+    else img.src=raster(url)?url:link(url);
     return img;
+  }
+  let headerRequest=0, shown;
+  async function header(){
+    const ticket=++headerRequest;
+    const hero=document.querySelector('.hero');
+    if(!hero)return;
+    const {data,error}=await client.rpc('msci_header');
+    if(error||ticket!==headerRequest||shown===data)return;
+    const src=await resolveImage(data);
+    if(ticket!==headerRequest)return;
+    if(!src){
+      hero.style.removeProperty('background');
+      if(!data)shown=data;
+      return;
+    }
+    const probe=new Image();
+    probe.referrerPolicy='no-referrer';
+    probe.onload=()=>{
+      if(ticket!==headerRequest)return;
+      hero.style.background='linear-gradient(105deg,#0e223be8,#10253e80),url('+JSON.stringify(src)+') center/cover no-repeat';
+      shown=data;
+    };
+    probe.onerror=()=>{if(ticket===headerRequest){shown=null;hero.style.removeProperty('background')}};
+    probe.src=src;
   }
   function videoId(value){
     try{
@@ -50,7 +84,7 @@ const MSCI = (() => {
     const id=videoId(d.video);
     container.append(node('p',summary({kind:'Sermons',details:d}),'sermonByline'));
     const media=node('div',null,'sermonMedia');
-    if(link(d.image)){
+    if(hasImage(d.image)){
       const img=image(d.image,d.title);
       img.onerror=()=>img.remove();
       media.append(img);
@@ -94,7 +128,8 @@ const MSCI = (() => {
         node('h4','Prayer'),node('p',d.prayer,'postText'));
       return;
     }
-    if (link(d.image)) container.append(image(d.image,d.title));
+    if (item.kind==='Settings'&&hasImage(d.background))container.append(image(d.background,'Header background'));
+    if (hasImage(d.image)) container.append(image(d.image,d.title));
     const intro=summary(item);
     if (item.kind!=='News' && intro && intro!==String(d.body||'').slice(0,110)) container.append(node('strong',intro));
     if(item.kind==='Activities' && d.body)container.append(node('h4','About this event'));
@@ -186,5 +221,5 @@ const MSCI = (() => {
     const utc=Date.parse(wall+'Z');
     return localTime(new Date(utc))===wall?utc:Date.parse(londonISO(wall));
   }
-  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId,notifications};
+  return {node,types,summary,show,link,image,hasImage,header,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId,notifications};
 })();

@@ -147,6 +147,7 @@ const inboxUI=(()=>{
     render();
   }
   async function refresh(){
+    MSCI.header();
     const request=++sequence;
     const {data,error}=account?await client.rpc('mcci_feed'):{};
     const approved=data?.status==='approved';
@@ -178,8 +179,8 @@ const inboxUI=(()=>{
     const settings=data.items.find(c=>c.kind==='Settings')?.details;
     if(settings){
       brand.textContent=settings.title;
-      if(MSCI.link(settings.image))brand.prepend(MSCI.image(settings.image,'Church logo'));
-      $('#approval').textContent+=' · '+settings.body;
+      if(MSCI.hasImage(settings.image))brand.prepend(MSCI.image(settings.image,'Church logo'));
+      if(settings.body)$('#approval').textContent+=' · '+settings.body;
     }
     setPosts(posts);
     inboxUI.update(account,posts);
