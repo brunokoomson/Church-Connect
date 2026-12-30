@@ -27,6 +27,14 @@ The browser uses supabase-js 2.99.2 and a publishable key. Never put private key
 5. Publish from Announcements, Events, Sermons, Devotionals or Notifications. Notifications are in-app messages. Settings are for the approved community header and footer. Use trusted HTTPS URLs for externally hosted logos, thumbnails and YouTube links. The browser will request images from those hosts. Service and event times use Europe/London. Dates describe content and do not delay publication.
 6. The community feed refreshes on page load, return to the tab and once per minute while visible. Archive removes an item from the feed. The audit view shows the latest 150 actions. Use Refresh for the latest admin data.
 
+## Notifications
+
+Run MSCI-notifications.sql once in a new Supabase SQL Editor query after the administration setup. Refresh community.html#Notifications. Until then, each member's preferences and read status stay in the current browser. The first sync imports local reads and preserves existing cloud preferences.
+
+Approved members can use the bell to review the last 30 days of posts and upcoming reminders. Opening an alert marks it read. Notification preferences control church messages, news, events, sermons and devotions independently. Muting a category leaves the posts available in their usual section.
+
+Event reminders default to 24 hours before the start. Members can choose 1 hour, 48 hours or Off independently of new event alerts. The community page checks every minute and on return. Reminders expire at the start of the event. Delivery is in-app only.
+
 ## Daily devotions
 
 Run MSCI-devotions.sql as a new query after MSCI-news.sql. It updates the member feed while preserving scheduled news. If reinstalling the earlier news script, run the devotions script last. Refresh Administration after installation.

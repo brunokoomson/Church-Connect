@@ -17,12 +17,37 @@ article{display:flex;flex-direction:column;align-items:start}article button{marg
 footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}dialog::backdrop{background:#0d233d99}input{width:100%;padding:10px;border:1px solid #888;border-radius:8px;margin:6px 0 16px}
 @media(max-width:520px){nav button{font-size:14px;padding:9px 8px}.hero:after{right:5%}header button{font-size:14px}}
 @media(max-width:700px){nav{position:fixed;bottom:0;left:0;width:100%;background:white;z-index:4;justify-content:space-evenly;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 20px #172b4912}nav button{padding:10px 4px;font-size:clamp(12px,3.6vw,16px)}footer{padding-bottom:100px}}</style></head>
-<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MSCI</strong> ↗</a><div class="row"><button hidden id="myProfile">My Profile</button><button id="profile">Join MSCI</button></div></header>
+<body><header><a href="index.html" style="color:inherit;text-decoration:none"><strong>✝ MSCI</strong> ↗</a><div class="row">
+<button hidden id="bell" aria-label="Notifications" title="Notifications">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"/></svg>
+<span hidden id="unread"></span></button>
+<button hidden id="myProfile">My Profile</button><button id="profile">Join MSCI</button></div></header>
 <div class="membership" hidden><span id="approval"></span><a hidden href="admin.html" id="administration">Administration →</a></div>
 <nav aria-label="Church community"></nav>
 <main><section class="hero"><small>Verse of the day</small><h1>Welcome, church family</h1><p id="verse"></p><small id="reference"></small></section>
 <section hidden id="daily"></section>
 <h2 id="heading"></h2>
+<section id="inbox" hidden aria-label="Notification centre">
+<div class="inboxBar">
+<button id="onlyUnread" aria-pressed="false">Unread only</button>
+<button id="markEverything">Mark all as read</button>
+<button id="preferences">Notification preferences</button>
+</div>
+<p id="inboxNote" role="status"></p>
+<div id="alertRows"></div>
+</section>
+<dialog id="alertSettings" aria-labelledby="preferencesTitle">
+<form id="alertForm">
+<small>MSCI · In-app alerts</small>
+<h3 id="preferencesTitle">Notification preferences</h3>
+<p>Choose what appears in your inbox. You can still find muted updates in their usual sections.</p>
+<div id="categories"></div>
+<label for="leadTime">Remind me before each event</label>
+<select id="leadTime"><option value="0">Off</option><option value="1">1 hour before</option><option value="24">24 hours before</option><option value="48">48 hours before</option></select>
+<p>Reminders appear while MSCI is open or when you return before the start time. They work independently of new event alerts.</p>
+<p role="status" id="preferenceNote"></p>
+<div class="row"><button type="button" id="dismissSettings">Cancel</button><button id="applySettings">Save preferences</button></div>
+</form></dialog>
 <div id="archiveTools" hidden>
 <input id="readingSearch" type="search" aria-label="Search past devotions" placeholder="Search past devotions or Scripture">
 <input id="readingDate" type="date" aria-label="Devotional date">
@@ -48,6 +73,26 @@ footer{padding:28px 0;color:#626669;font-size:14px}dialog{width:min(94%,460px)}d
 <div class="grid"></div></main>
 <style>
 [hidden]{display:none!important}
+#bell{position:relative;background:#efe7d4;color:#152b46;padding:10px;display:flex}
+#unread{position:absolute;right:-6px;top:-7px;min-width:22px;line-height:22px;background:#933e24;color:white;border-radius:16px;font-size:13px;padding:0 5px}
+.inboxBar,.alertItem{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.inboxBar button,#dismissSettings,.markOne{background:#efe7d4;color:#152b46}
+#onlyUnread[aria-pressed=true]{background:#152b46;color:white}
+#inbox button:disabled,#alertForm button:disabled{opacity:.55;cursor:default}
+#inboxNote,#alertForm p{font-size:14px;color:#475a6e}
+.alertItem{background:white;border:1px solid #dedbd1;border-left:5px solid #dedbd1;border-radius:14px;margin:12px 0;padding:16px}
+.alertItem.fresh{border-left-color:#ae7927;background:#fffdf7}
+.alertOpen{flex:1 1 270px;text-align:left;padding:0;background:none;color:inherit;border-radius:4px;overflow-wrap:anywhere}
+.alertOpen span,.alertOpen b{display:block}
+.alertOpen span{font-weight:400}
+.alertOpen b{font:24px/1.25 Georgia;margin:5px 0}
+.alertOpen:hover b{text-decoration:underline}
+#alertSettings{max-height:90dvh;overflow:auto}
+#categories{margin:16px 0}
+#categories label{display:flex;justify-content:space-between;border-bottom:1px solid #ede7da;padding:10px 0;cursor:pointer}
+#categories input{width:20px;height:20px;margin:0;accent-color:#152b46}
+#leadTime{display:block;width:100%;font:inherit;color:inherit;background:white;padding:10px;border-radius:10px;margin:6px 0}
+@media(max-width:520px){header{flex-wrap:wrap}header .row{gap:6px;margin-left:auto}.inboxBar button,#alertForm button{font-size:14px;padding:10px 12px}}
 #myProfile,#cancelEdit,#removePhoto{background:#efe7d4;color:#152b46}
 #member{width:min(94%,680px);max-height:92dvh;padding:clamp(16px,4vw,32px)}
 #member fieldset{border:none;margin:0;padding:0;min-width:0}
@@ -258,6 +303,8 @@ if(tab==='Activities')$('#heading').textContent='Services & events';
 for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===tab);
 const grid=$('.grid');grid.replaceChildren();
 renderDevotions();
+$('#inbox').hidden=tab!=='Notifications'||!memberAccess;
+if(tab==='Notifications'){if(memberAccess)inboxUI.paint();return}
 if(tab==='Devotions')return;
 let rows=entries.filter(row=>row[0]!=='Activities'&&row[0]!=='Devotions');
 if(tab==='Sermons'&&!memberAccess){

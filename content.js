@@ -156,5 +156,35 @@ const MSCI = (() => {
     map.target='_blank';map.rel='noopener noreferrer';actions.append(map);
     container.append(actions);
   }
-  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId};
+  function notifications(posts,prefs,now=Date.now()){
+    const alerts=new Map();
+    const oldest=now-30*86400000;
+    for(const item of posts){
+      const {id,kind,details:d}=item;
+      if(!types.includes(kind)||item.stage!=='published')continue;
+      let time=Date.parse(item.changed);
+      if(['Devotions','News'].includes(kind)&&d.publishAt){
+        try{time=londonTime(d.publishAt)}catch{continue}
+      }
+      if(!Number.isFinite(time)||time>now)continue;
+      if(kind==='Activities'){
+        const dates=upcoming([item],now).filter(event=>Date.parse(event.details.date)>now);
+        if(!dates.length)continue;
+        const start=Date.parse(dates[0].details.date);
+        const due=start-prefs.hours*3600000;
+        if(prefs.hours>0&&due<=now&&start>now){
+          alerts.set(id,{key:id+':'+start,item:dates[0],time:Math.max(time,due),reminder:true});
+          continue;
+        }
+        if(prefs.Activities&&time>=oldest)alerts.set(id,{key:id,item:dates[0],time});
+      }else if(prefs[kind]&&time>=oldest)alerts.set(id,{key:id,item,time});
+    }
+    return [...alerts.values()].sort((a,b)=>b.time-a.time);
+  }
+  // A scheduled news post in the repeated autumn hour uses standard time, like PostgreSQL.
+  function londonTime(wall){
+    const utc=Date.parse(wall+'Z');
+    return localTime(new Date(utc))===wall?utc:Date.parse(londonISO(wall));
+  }
+  return {node,types,summary,show,link,image,newsLabel,sortPosts,localTime,featured,londonISO,occurrences,upcoming,videoId,notifications};
 })();

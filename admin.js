@@ -109,7 +109,7 @@ function draw(){
   [...$('nav').children].forEach((b,i)=>b.setAttribute('aria-current',sections[i]===current?'page':'false'));
   $('#heading').textContent=titleOf(current);
   $('#create').hidden=!overview&&!types.includes(current);
-  $('#create').textContent=overview?'+ Announcement':'+ Create';
+  $('#create').textContent=overview?'+ Announcement':current==='Notifications'?'+ Church message':'+ Create';
   $('#create').onclick=()=>compose(overview?'News':current);
   const stats=$('#stats');stats.replaceChildren();list.replaceChildren();
   $('#section').textContent=overview?'Awaiting approval':current==='Members'?'Member directory':current==='Settings'?'Community header':current==='Audit log'?'Recent changes':'All entries';
@@ -160,6 +160,7 @@ function compose(kind,item){
     if(key==='weeks' && !(+item?.details.weeks>1))continue;
     const label=node('label',({News:{body:'Announcement',image:'Image URL (optional)'},Settings:{title:'Church name',image:'Logo URL (optional)',body:'Welcome message'},Activities:{body:'Brief event description',eventType:'Event type',date:'Starts · London time',end:'Ends · London time',weeks:'Number of weekly dates (1 for a one-off event, up to 52)',address:'Street address and postcode (optional)',image:'Event image URL (optional)'},Devotions:{body:'Reflection'}}[kind]||{})[key]||captions[key]);
     if(kind==='Devotions')label.textContent=({date:'Devotional date',releaseTime:'Release time · London',verse:'Scripture text',reference:'Bible reference and translation',body:'Reflection',prayer:'Closing prayer'})[key]||captions[key];
+    if(kind==='Notifications'&&key==='body')label.textContent='Message to approved members';
     if(kind==='Sermons')label.textContent=({speaker:'Preacher',date:'Sermon date',reference:'Bible references · separate passages with a semicolon',body:'Short description',notes:'Sermon notes (optional)'})[key]||captions[key];
     if(newsOptions[key]){
       const select=node('select');select.name=key;
@@ -191,6 +192,7 @@ function compose(kind,item){
   }
   if(kind==='News'&&!newsReady)$('#error').textContent='Public posts and scheduling need MSCI-news.sql in Supabase. You can still save drafts and publish immediately to members.';
   if(kind==='News'&&item?.details.publishAt>MSCI.localTime(new Date()))$('#publish').textContent='Schedule';
+  if(kind==='Notifications')$('#inputs').append(node('p','This in-app message appears for approved members who have church messages enabled. Other posts already create alerts automatically.'));
   if(kind==='Activities'&&!eventsReady)$('#error').textContent='Member events are ready. Run MSCI-events.sql in Supabase to enable public events.';
   if(kind==='Devotions'){
     $('#inputs').append(node('p','One reading per London day. Past dates go straight into the member archive. Leave older readings published to keep them available.'));
